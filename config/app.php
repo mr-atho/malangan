@@ -16,6 +16,11 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Versi rilis aplikasi. Ubah di sini setiap rilis; tampil di toko, login, dan admin.
+    */
+    'version' => '2.0.0',
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

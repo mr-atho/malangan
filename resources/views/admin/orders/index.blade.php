@@ -37,7 +37,7 @@
                     <x-status-badge :status="$order->status">{{ $order->status_label }}</x-status-badge>
                 </td>
                 <td class="px-5 py-3.5 text-right">
-                    <a href="{{ route('admin.orders.show', $order) }}" class="text-navy hover:text-gold text-xs font-medium px-3 py-1.5 border border-gray-200 rounded-lg hover:border-gold transition-colors">Detail</a>
+                    <a href="{{ route('admin.orders.show', $order) }}" class="btn-xs">Detail</a>
                 </td>
             </tr>
             @empty

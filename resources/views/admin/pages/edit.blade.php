@@ -13,27 +13,27 @@
     <form action="{{ route('admin.pages.update', $page) }}" method="POST" class="space-y-5">
         @csrf @method('PATCH')
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-5">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Judul Halaman *</label>
+                <label class="field-label">Judul Halaman *</label>
                 <input type="text" name="title" required value="{{ old('title', $page->title) }}"
-                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20">
+                    class="field">
                 <p class="text-xs text-gray-400 mt-1">URL: <span class="font-mono">/halaman/{{ $page->slug }}</span> (slug tidak berubah saat edit)</p>
                 @error('title')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Meta Deskripsi <span class="text-gray-400 font-normal">(untuk SEO, maks 255 karakter)</span></label>
+                <label class="field-label">Meta Deskripsi <span class="text-gray-400 font-normal">(untuk SEO, maks 255 karakter)</span></label>
                 <input type="text" name="meta_description" maxlength="255" value="{{ old('meta_description', $page->meta_description) }}"
                     placeholder="Deskripsi singkat halaman ini..."
-                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20">
+                    class="field">
             </div>
 
             <div class="grid grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Nomor Urut</label>
+                    <label class="field-label">Nomor Urut</label>
                     <input type="number" name="sort_order" min="0" value="{{ old('sort_order', $page->sort_order) }}"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20">
+                        class="field">
                     <p class="text-xs text-gray-400 mt-1">Urutan tampil di menu footer (kecil = lebih atas).</p>
                 </div>
                 <div class="flex flex-col justify-end gap-3 pb-0.5">
@@ -49,22 +49,22 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+            <label class="field-label">
                 Konten Halaman *
                 <span class="text-gray-400 font-normal ml-1">(HTML diperbolehkan)</span>
             </label>
             <textarea name="content" rows="28" required
-                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy/20 resize-y">{{ old('content', $page->content) }}</textarea>
+                class="field font-mono">{{ old('content', $page->content) }}</textarea>
             @error('content')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
         </div>
 
         <div class="flex items-center gap-3">
-            <button type="submit" class="bg-gold text-navy font-semibold px-6 py-2.5 rounded-xl text-sm hover:opacity-90 transition-opacity">
+            <button type="submit" class="btn-primary">
                 Simpan Perubahan
             </button>
             <a href="{{ url('/halaman/' . $page->slug) }}" target="_blank"
-               class="text-sm text-gray-500 hover:text-navy border border-gray-200 px-4 py-2.5 rounded-xl transition-colors">
+               class="btn-ghost">
                 Preview ↗
             </a>
         </div>

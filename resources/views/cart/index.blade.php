@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <h1 class="font-display text-3xl font-bold text-navy mb-8">Keranjang Belanja</h1>
+    <x-page-title>Keranjang Belanja</x-page-title>
 
     @if($cart->items->isEmpty())
         <x-empty-state emoji="🛒" title="Keranjang kosong"
@@ -11,12 +11,12 @@
             actionLabel="Mulai Belanja" actionHref="{{ route('products.index') }}" />
     @else
         <div class="grid md:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-4">
+            <div class="md:col-span-2 space-y-4">
                 @foreach($cart->items as $item)
-                <x-card class="p-5 flex gap-4">
+                <x-card class="p-5 flex flex-wrap sm:flex-nowrap gap-4">
                     <a href="{{ route('products.show', $item->product->slug) }}" class="flex-shrink-0">
                         <x-product-image class="w-20 h-20"
-                            :thumbnail="$item->product->thumbnail"
+                            :product="$item->product"
                             :icon="$item->product->category->icon ?? '🛍️'" />
                     </a>
                     <div class="flex-1 min-w-0">
@@ -24,7 +24,7 @@
                         <p class="text-xs text-gray-400 mt-0.5">{{ $item->product->category->name }}</p>
                         <p class="text-sm font-bold text-navy mt-1">Rp {{ number_format($item->price, 0, ',', '.') }}</p>
                     </div>
-                    <div class="flex flex-col items-end justify-between flex-shrink-0 gap-3">
+                    <div class="w-full sm:w-auto flex flex-row-reverse sm:flex-col items-center sm:items-end justify-between flex-shrink-0 gap-3">
                         <form action="{{ route('cart.remove', $item->id) }}" method="POST">
                             @csrf @method('DELETE')
                             <button class="text-zinc-300 hover:text-red-500 transition-colors p-1.5 rounded-full hover:bg-zinc-50">
@@ -55,8 +55,8 @@
 
             {{-- Order Summary --}}
             <div class="lg:col-span-1">
-                <x-card class="sticky top-24 border border-zinc-100/80 shadow-[0_8px_30px_rgba(0,0,0,0.02)] rounded-2xl p-6 bg-white">
-                    <h3 class="font-display text-lg font-bold text-zinc-900 mb-5 tracking-wide">Ringkasan Pesanan</h3>
+                <x-card class="sticky top-24">
+                    <h3 class="h-card font-display mb-5">Ringkasan Pesanan</h3>
                     <div class="space-y-3.5 text-xs">
                         @foreach($cart->items as $item)
                         <div class="flex justify-between text-zinc-500">
@@ -70,7 +70,7 @@
                             <span>Subtotal</span>
                             <span>Rp {{ number_format($cart->total, 0, ',', '.') }}</span>
                         </div>
-                        <p class="text-[10px] text-zinc-400 mt-1">Belum termasuk ongkos kirim (dikalkulasi saat checkout).</p>
+                        <p class="text-xs text-zinc-400 mt-1">Belum termasuk ongkos kirim (dikalkulasi saat checkout).</p>
                     </div>
                     <a href="{{ route('checkout.index') }}" class="btn-primary w-full text-center block mt-6 text-xs py-3.5 shadow-sm hover:shadow-md uppercase tracking-wider font-bold">Lanjut ke Checkout</a>
                     <a href="{{ route('products.index') }}" class="block text-center text-xs text-zinc-400 hover:text-gold mt-4 font-semibold uppercase tracking-wider">← Lanjut Belanja</a>

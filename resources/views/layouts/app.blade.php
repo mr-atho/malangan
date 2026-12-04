@@ -16,53 +16,8 @@
     <title>@yield('title', 'malangan.com') - Oleh-oleh Khas Malang</title>
     <meta name="description" content="@yield('description', 'Toko online oleh-oleh dan produk asli khas Malang.')">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    @include('layouts.partials.theme')
     <style>
-        :root { --navy: #3B5F8A; --gold: #D4956A; --gold-dk: #C07A50; --cream: #F6F8FB; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #1e2d3d; }
-        .font-display { font-family: 'Playfair Display', serif; }
-        .text-navy { color: var(--navy); }
-        .bg-navy { background-color: var(--navy); }
-        .text-gold { color: var(--gold); }
-        .bg-gold { background-color: var(--gold); }
-        .border-gold { border-color: var(--gold); }
-        .hover\:text-gold:hover { color: var(--gold); }
-        .hover\:border-gold:hover { border-color: var(--gold); }
-        .bg-cream { background-color: var(--cream); }
-        .btn-primary {
-            background: var(--navy);
-            color: white;
-            font-weight: 500;
-            font-size: 0.875rem;
-            padding: 0.75rem 2rem;
-            border-radius: 9999px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: inline-block;
-            letter-spacing: 0.02em;
-        }
-        .btn-primary:hover { background: #2d4a6b; box-shadow: 0 10px 25px -5px rgba(59,95,138,0.3); transform: translateY(-0.5px); }
-        .btn-ghost {
-            border: 1px solid #d1dae6;
-            color: #3B5F8A;
-            font-weight: 500;
-            font-size: 0.875rem;
-            padding: 0.75rem 2rem;
-            border-radius: 9999px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: inline-block;
-        }
-        .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
-        .btn-gold {
-            background: var(--gold);
-            color: var(--navy);
-            font-weight: 600;
-            font-size: 0.875rem;
-            padding: 0.75rem 2rem;
-            border-radius: 9999px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: inline-block;
-        }
-        .btn-gold:hover { background: var(--gold-dk); box-shadow: 0 10px 25px -5px rgba(197,168,128,0.25); }
         .card-product { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .card-product:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -15px rgba(0,0,0,0.05); }
         .batik-bg {
@@ -73,26 +28,28 @@
         @keyframes slideInDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body class="bg-white text-zinc-900 antialiased" x-data="{ mobileOpen: false, searchOpen: false, cartOpen: {{ session('success') && str_contains(session('success'), 'berhasil ditambahkan') ? 'true' : 'false' }} }">
+<body class="bg-cream text-[var(--ink)] antialiased" x-data="{ mobileOpen: false, searchOpen: false, cartOpen: {{ session('success') && str_contains(session('success'), 'berhasil ditambahkan') ? 'true' : 'false' }} }">
 
     {{-- Navbar --}}
-    <nav class="bg-white/80 backdrop-blur-md border-b border-zinc-100 sticky top-0 z-50 transition-all duration-300">
+    <nav x-data="{
+            spy: 'home',
+            track() {
+                const line = innerHeight * .4, top = id => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+                this.spy = top('kontak') <= line ? 'kontak' : top('sentra') <= line ? 'sentra' : 'home';
+            }
+         }" @if(request()->routeIs('home')) x-init="track()" @scroll.window.passive="track()" @resize.window="track()" @endif
+         class="bg-[var(--cream)]/90 backdrop-blur-md sticky top-0 z-50 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
+            <div class="relative flex items-center justify-between h-20">
 
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="flex-shrink-0">
-                    @if(file_exists(public_path('images/logo.png')))
-                        <img src="{{ asset('images/logo.png') }}" alt="malangan.com" class="h-8 w-auto">
-                    @else
-                        <span class="font-display text-xl font-bold tracking-tight text-navy">malangan<span class="text-gold">.com</span></span>
-                    @endif
+                    <x-logo class="text-xl text-navy" />
                 </a>
 
-                {{-- Center nav (desktop) --}}
-                <div class="hidden md:flex items-center gap-8">
-                    <a href="{{ route('home') }}" class="text-sm font-medium text-zinc-600 hover:text-navy hover:border-b-2 hover:border-gold pb-1 pt-1.5 transition-colors">Beranda</a>
-                    <a href="{{ route('products.index') }}" class="text-sm font-medium text-zinc-600 hover:text-navy hover:border-b-2 hover:border-gold pb-1 pt-1.5 transition-colors">Semua Produk</a>
+                {{-- Center nav (desktop): pil putih --}}
+                <div class="hidden lg:flex items-center bg-[var(--surface)] rounded-full p-1.5 shadow-sm lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+                    <x-site-nav />
                 </div>
 
                 {{-- Right actions --}}
@@ -100,8 +57,8 @@
 
                     {{-- Search (desktop) --}}
                     <div class="relative hidden md:block">
-                        <button @click="searchOpen = !searchOpen"
-                                class="p-2 text-zinc-400 hover:text-navy hover:bg-zinc-50 rounded-full transition-colors">
+                        <button @click="searchOpen = !searchOpen" aria-label="Cari"
+                                class="p-2 text-zinc-600 hover:text-navy hover:bg-white rounded-full transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         </button>
                         <div x-show="searchOpen" x-cloak @click.outside="searchOpen = false"
@@ -120,10 +77,10 @@
                     </div>
 
                     {{-- Cart --}}
-                    <button @click="cartOpen = !cartOpen" class="relative p-2.5 text-zinc-400 hover:text-navy hover:bg-zinc-50 rounded-full transition-colors">
+                    <button @click="cartOpen = !cartOpen" aria-label="Keranjang" class="relative p-2.5 text-white bg-navy hover:brightness-90 rounded-full transition">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         @if($cartCount > 0)
-                            <span class="absolute top-0.5 right-0.5 bg-gold text-zinc-950 text-[10px] font-bold rounded-full flex items-center justify-center shadow-[0_2px_8px_rgba(197,168,128,0.35)]" style="width:17px;height:17px">{{ $cartCount }}</span>
+                            <span class="absolute top-0.5 right-0.5 bg-[var(--badge)] text-[var(--ink)] text-xs font-bold rounded-full flex items-center justify-center shadow-[0_2px_8px_rgba(59,112,146,0.35)]" style="width:17px;height:17px">{{ $cartCount }}</span>
                         @endif
                     </button>
 
@@ -166,12 +123,12 @@
                         </div>
                     @else
                         <a href="{{ route('login') }}" class="hidden md:block text-sm font-medium text-gray-500 hover:text-navy transition-colors px-3 py-2">Masuk</a>
-                        <a href="{{ route('register') }}" class="btn-primary ml-1">Daftar</a>
+                        <a href="{{ route('register') }}" class="btn-primary ml-1 !hidden sm:!inline-block !px-5 !py-2.5">Daftar</a>
                     @endauth
 
                     {{-- Mobile hamburger --}}
                     <button @click="mobileOpen = !mobileOpen"
-                            class="md:hidden p-2 text-gray-400 hover:text-navy hover:bg-gray-50 rounded-xl transition-colors ml-1">
+                            aria-label="Menu" class="lg:hidden p-2 text-gray-400 hover:text-navy hover:bg-gray-50 rounded-xl transition-colors ml-1">
                         <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         <svg x-show="mobileOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
@@ -180,7 +137,7 @@
         </div>
 
         {{-- Mobile menu --}}
-        <div x-show="mobileOpen" x-cloak class="md:hidden border-t border-gray-100 bg-white">
+        <div x-show="mobileOpen" x-cloak class="lg:hidden border-t border-gray-100 bg-white">
             <div class="px-4 py-4 space-y-1">
                 <form action="{{ route('products.index') }}" method="GET" class="mb-3">
                     <div class="relative">
@@ -191,8 +148,7 @@
                         </button>
                     </div>
                 </form>
-                <a href="{{ route('home') }}" class="block px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-navy hover:bg-gray-50 rounded-xl transition-colors">Beranda</a>
-                <a href="{{ route('products.index') }}" class="block px-3 py-2.5 text-sm font-medium text-gray-700 hover:text-navy hover:bg-gray-50 rounded-xl transition-colors">Semua Produk</a>
+                <x-site-nav mobile />
                 @guest
                     <div class="pt-3 border-t border-gray-100 flex gap-2">
                         <a href="{{ route('login') }}" class="flex-1 text-center btn-ghost py-2.5">Masuk</a>
@@ -216,6 +172,8 @@
             <span>{{ session('error') }}</span>
         </div>
     @endif
+
+    <x-floating-actions />
 
     <main>@yield('content')</main>
 
@@ -251,7 +209,7 @@
                     <div class="flex items-center justify-between px-6 py-5 border-b border-zinc-100">
                         <div class="flex items-center gap-2">
                             <span class="text-xl">🛒</span>
-                            <h2 class="font-display text-lg font-bold text-zinc-900 tracking-wide">Keranjang Belanja</h2>
+                            <h2 class="h-card font-display">Keranjang Belanja</h2>
                         </div>
                         <button @click="cartOpen = false" class="text-zinc-400 hover:text-zinc-600 p-1.5 rounded-full hover:bg-zinc-50 transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -264,15 +222,12 @@
                             @foreach($cart->items as $item)
                                 <div class="flex gap-4 border-b border-zinc-100 pb-5 last:border-0 last:pb-0">
                                     <a href="{{ route('products.show', $item->product->slug) }}" class="flex-shrink-0 w-16 h-16 rounded-xl bg-zinc-50 border border-zinc-100 overflow-hidden group">
-                                        @if($item->product->thumbnail)
-                                            <img src="{{ asset('storage/' . $item->product->thumbnail) }}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                        @else
-                                            <div class="w-full h-full flex items-center justify-center text-xl bg-zinc-100/50">🛍️</div>
-                                        @endif
+                                        <img src="{{ $item->product->display_image }}" alt="" class="w-full h-full {{ $item->product->has_photo ? 'object-cover' : 'object-contain p-1.5' }} group-hover:scale-105 transition-transform duration-300">
+
                                     </a>
                                     <div class="flex-1 min-w-0">
                                         <a href="{{ route('products.show', $item->product->slug) }}" class="text-sm font-semibold text-zinc-800 hover:text-gold line-clamp-1 transition-colors">{{ $item->product->name }}</a>
-                                        <p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mt-0.5">{{ $item->product->category->name }}</p>
+                                        <p class="text-xs text-zinc-400 font-bold uppercase tracking-wider mt-0.5">{{ $item->product->category->name }}</p>
                                         <div class="flex items-center justify-between mt-2.5">
                                             {{-- Mini count update --}}
                                             <div class="flex items-center border border-zinc-200 rounded-full overflow-hidden bg-white shadow-sm">
@@ -302,7 +257,7 @@
                         @else
                             <div class="text-center py-24 flex flex-col items-center">
                                 <span class="text-6xl bg-zinc-50 rounded-full p-6 inline-block mb-4">🛒</span>
-                                <h3 class="font-display text-base font-bold text-zinc-800">Keranjang Kosong</h3>
+                                <h3 class="h-card font-display">Keranjang Kosong</h3>
                                 <p class="text-xs text-zinc-400 mt-1.5 max-w-[200px] mx-auto leading-relaxed">Belum ada produk pilihan yang dimasukkan ke dalam keranjang.</p>
                                 <a href="{{ route('products.index') }}" @click="cartOpen = false" class="btn-primary mt-6 text-xs px-5 py-2.5 shadow-sm">Mulai Belanja</a>
                             </div>
@@ -316,7 +271,7 @@
                                 <span>Subtotal</span>
                                 <span>Rp {{ number_format($cart->total, 0, ',', '.') }}</span>
                             </div>
-                            <p class="text-[10px] text-zinc-400 mt-1">Belum termasuk ongkos kirim (ongkir dikonfirmasi saat checkout).</p>
+                            <p class="text-xs text-zinc-400 mt-1">Belum termasuk ongkos kirim (ongkir dikonfirmasi saat checkout).</p>
                             <div class="mt-6 flex flex-col gap-2.5">
                                 <a href="{{ route('checkout.index') }}" class="btn-primary w-full text-center text-xs py-3.5 shadow-sm hover:shadow-md">Lanjut ke Checkout</a>
                                 <a href="{{ route('cart.index') }}" class="btn-ghost w-full text-center text-xs py-3.5 bg-white shadow-sm hover:border-gold">Lihat Detail Keranjang</a>
@@ -329,47 +284,43 @@
     </div>
 
     {{-- Footer --}}
-    <footer class="bg-navy text-white mt-20">
-        <div class="batik-bg">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
-                    <div class="md:col-span-5">
-                        @if(file_exists(public_path('images/logo.png')))
-                            <div class="bg-white/10 rounded-xl px-4 py-2 inline-block mb-5">
-                                <img src="{{ asset('images/logo.png') }}" alt="malangan.com" class="h-8 w-auto">
-                            </div>
-                        @else
-                            <div class="mb-5">
-                                <span class="font-display text-2xl font-bold text-white">malangan<span class="text-gold">.com</span></span>
-                            </div>
-                        @endif
-                        <p class="text-white/55 text-sm leading-relaxed mb-5 max-w-xs">Platform belanja online untuk produk asli dan souvenir khas Malang Raya. Dari hati pengrajin lokal, untuk seluruh Indonesia.</p>
-                        <p class="text-white/35 text-xs">Kota Malang, Jawa Timur &nbsp;&middot;&nbsp; info@malangan.com</p>
-                    </div>
-                    <div class="md:col-span-3 md:col-start-7">
-                        <h4 class="text-xs font-semibold tracking-widest uppercase text-gold mb-5">Kategori</h4>
-                        <ul class="space-y-3 text-sm text-white/55">
-                            @foreach([['makanan-kuliner','Makanan & Kuliner'],['kerajinan-tangan','Kerajinan Tangan'],['topeng-kesenian','Topeng & Kesenian'],['batik-malang','Batik Malang'],['souvenir-aksesoris','Souvenir']] as [$slug, $name])
-                                <li><a href="{{ route('products.index', ['category'=>$slug]) }}" class="hover:text-white transition-colors">{{ $name }}</a></li>
-                            @endforeach
-                        </ul>
-                    </div>
-                    <div class="md:col-span-3">
-                        <h4 class="text-xs font-semibold tracking-widest uppercase text-gold mb-5">Informasi</h4>
-                        <ul class="space-y-3 text-sm text-white/55">
-                            @foreach(\App\Models\Page::where('show_in_footer', true)->where('is_active', true)->orderBy('sort_order')->orderBy('title')->get() as $_footerPage)
-                                <li><a href="{{ route('pages.show', $_footerPage->slug) }}" class="hover:text-white transition-colors">{{ $_footerPage->title }}</a></li>
-                            @endforeach
-                            <li><a href="{{ route('login') }}" class="hover:text-white transition-colors">Masuk / Daftar</a></li>
-                        </ul>
-                    </div>
+    <footer class="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-24 lg:pb-40">
+        <div class="relative z-10 max-w-7xl mx-auto bg-[var(--footer)] text-[var(--ink)] rounded-3xl p-6 sm:p-8 md:p-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+                <div class="lg:col-span-4">
+                    <x-logo class="text-2xl" />
+                    <p class="text-sm leading-relaxed mt-4 max-w-xs">Produk asli dan souvenir khas Malang Raya. Dari hati pengrajin lokal, untuk seluruh Indonesia.</p>
+                    <p class="text-sm mt-4">Kota Malang, Jawa Timur<br><a class="underline" href="mailto:info@malangan.com">info@malangan.com</a></p>
                 </div>
-                <div class="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <p class="text-white/30 text-xs">© 2011 - {{ date('Y') }} malangan.com &nbsp;&middot;&nbsp; Bangga Produk Malang</p>
-                    <p class="text-white/30 text-xs">Dibuat dengan cinta di Malang</p>
+                <div class="lg:col-span-2">
+                    <h4 class="font-display font-extrabold mb-4">KATEGORI</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        @foreach([['makanan-kuliner','Makanan & Kuliner'],['kerajinan-tangan','Kerajinan Tangan'],['topeng-kesenian','Topeng & Kesenian'],['batik-malang','Batik Malang'],['souvenir-aksesoris','Souvenir']] as [$slug, $name])
+                            <li><a href="{{ route('products.index', ['category'=>$slug]) }}" class="hover:underline">{{ $name }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div class="lg:col-span-2">
+                    <h4 class="font-display font-extrabold mb-4">INFORMASI</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        @foreach(\App\Models\Page::where('show_in_footer', true)->where('is_active', true)->orderBy('sort_order')->orderBy('title')->get() as $_footerPage)
+                            <li><a href="{{ route('pages.show', $_footerPage->slug) }}" class="hover:underline">{{ $_footerPage->title }}</a></li>
+                        @endforeach
+                        <li><a href="{{ route('login') }}" class="hover:underline">Masuk / Daftar</a></li>
+                    </ul>
+                </div>
+                <div class="lg:col-span-4">
+                    <h4 class="font-display font-extrabold text-xl mb-4">GABUNG</h4>
+                    <form action="{{ route('register') }}" method="GET" class="flex">
+                        <input type="email" name="email" required placeholder="Masukkan email..." aria-label="Email" class="w-full min-w-0 flex-1 border-0 text-sm text-zinc-800 px-4 py-3 rounded-l-xl focus:ring-2 focus:ring-[#FFFFFF]">
+                        <button aria-label="Daftar akun" class="px-5 rounded-r-xl text-xl font-bold" style="background:var(--navy);color:#fff">→</button>
+                    </form>
+                    <p class="text-sm mt-3">Buat akun untuk belanja dan memantau pesananmu.</p>
                 </div>
             </div>
+            <x-site-credit class="mt-10 pt-6 border-t border-[var(--ink)]/20" />
         </div>
+        <span aria-hidden="true" class="absolute inset-x-0 bottom-0 text-center font-display font-black leading-[.8] select-none text-[var(--ghost)] text-[14vw]">MALANGAN</span>
     </footer>
 
     <script>

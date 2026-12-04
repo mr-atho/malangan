@@ -6,29 +6,30 @@
 
 {{-- Override warna konten DB agar sesuai tema --}}
 <style>
-    .prose-content .bg-emerald-50  { background-color: rgba(59,95,138,0.07) !important; }
-    .prose-content .border-emerald-200 { border-color: rgba(59,95,138,0.18) !important; }
+    .prose-content .bg-emerald-50  { background-color: rgba(59,112,146,0.07) !important; }
+    .prose-content .border-emerald-200 { border-color: rgba(59,112,146,0.18) !important; }
     .prose-content .text-emerald-800,
-    .prose-content .text-emerald-700 { color: var(--navy) !important; }
+    .prose-content .text-emerald-700 { color: var(--leaf) !important; }
     .prose-content .bg-blue-50     { background-color: var(--cream) !important; }
-    .prose-content .border-blue-200 { border-color: #dde3ec !important; }
+    .prose-content .border-blue-200 { border-color: var(--sun) !important; }
     .prose-content .text-blue-800,
-    .prose-content .text-blue-700  { color: var(--navy) !important; }
-    .prose-content .bg-purple-50   { background-color: #f4f3f0 !important; }
-    .prose-content .border-purple-200 { border-color: #dde3ec !important; }
+    .prose-content .text-blue-700  { color: var(--leaf) !important; }
+    .prose-content .bg-purple-50   { background-color: var(--cream) !important; }
+    .prose-content .border-purple-200 { border-color: var(--sun) !important; }
     .prose-content .text-purple-800,
-    .prose-content .text-purple-700 { color: var(--navy) !important; }
+    .prose-content .text-purple-700 { color: var(--leaf) !important; }
     .prose-content .bg-gray-50     { background-color: var(--cream) !important; }
 
+    .prose-content .bg-navy.text-gold { color: #fff; }
     .prose-content section          { margin-bottom: 2.5rem; }
-    .prose-content h2               { font-family: 'Playfair Display', serif; font-size: 1.375rem; font-weight: 700; color: var(--navy); margin-bottom: 1rem; }
-    .prose-content h3               { font-size: 1rem; font-weight: 600; color: var(--navy); margin-bottom: 0.5rem; }
-    .prose-content p                { color: #6b7280; line-height: 1.75; }
-    .prose-content strong           { color: #374151; font-weight: 600; }
-    .prose-content a                { color: var(--navy); text-decoration: underline; }
+    .prose-content h2               { font-family: 'Montserrat', sans-serif; font-size: 1.375rem; font-weight: 700; color: var(--leaf); margin-bottom: 1rem; }
+    .prose-content h3               { font-size: 1rem; font-weight: 600; color: var(--leaf); margin-bottom: 0.5rem; }
+    .prose-content p                { color: #5F6959; line-height: 1.75; }
+    .prose-content strong           { color: #3A4236; font-weight: 600; }
+    .prose-content a                { color: var(--leaf); text-decoration: underline; }
     .prose-content a:hover          { color: var(--gold); }
     .prose-content ul li,
-    .prose-content ol li            { color: #6b7280; }
+    .prose-content ol li            { color: #5F6959; }
 </style>
 
 <x-breadcrumb :items="[
@@ -37,10 +38,10 @@
 ]" />
 
 {{-- Page header --}}
-<div class="bg-cream border-b border-gray-100">
+<div class="bg-[var(--surface)] border-b border-gray-100">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
         <p class="text-xs font-semibold tracking-widest uppercase text-gold mb-3">malangan.com</p>
-        <h1 class="font-display text-3xl md:text-4xl font-bold text-navy leading-tight">{{ $page->title }}</h1>
+        <h1 class="h-page font-display text-navy">{{ $page->title }}</h1>
         @if($page->meta_description)
             <p class="text-gray-500 text-base mt-4 max-w-xl mx-auto leading-relaxed">{{ $page->meta_description }}</p>
         @endif

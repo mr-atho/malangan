@@ -6,14 +6,14 @@
     <div>
         <p class="text-sm text-gray-400 mt-0.5">Kelola halaman informasi dan pengaturan menu footer</p>
     </div>
-    <a href="{{ route('admin.pages.create') }}" class="bg-gold text-navy font-semibold px-4 py-2 rounded-xl text-sm hover:opacity-90 transition-opacity flex items-center gap-2">
+    <a href="{{ route('admin.pages.create') }}" class="btn-primary">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         Tambah Halaman
     </a>
 </div>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-    <div class="px-6 py-3 border-b border-gray-100 bg-gray-50 grid grid-cols-12 gap-4 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+<div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-x-auto">
+    <div class="min-w-[720px] px-6 py-3 border-b border-gray-100 bg-gray-50 grid grid-cols-12 gap-4 text-xs font-semibold text-gray-400 uppercase tracking-wide">
         <div class="col-span-1 text-center">Urutan</div>
         <div class="col-span-4">Halaman</div>
         <div class="col-span-2 text-center">Status</div>
@@ -21,7 +21,7 @@
         <div class="col-span-3 text-right">Aksi</div>
     </div>
 
-    <div class="divide-y divide-gray-50">
+    <div class="min-w-[720px] divide-y divide-gray-50">
         @forelse($pages as $page)
         <div class="px-6 py-4 grid grid-cols-12 gap-4 items-center">
             <div class="col-span-1 text-center text-sm font-mono text-gray-400">{{ $page->sort_order }}</div>
@@ -45,17 +45,17 @@
 
             <div class="col-span-3 flex items-center justify-end gap-2">
                 <a href="{{ url('/halaman/' . $page->slug) }}" target="_blank"
-                   class="text-xs text-gray-400 hover:text-navy px-2.5 py-1.5 border border-gray-200 rounded-lg transition-colors">
+                   class="btn-xs">
                     Lihat ↗
                 </a>
                 <a href="{{ route('admin.pages.edit', $page) }}"
-                   class="text-xs bg-navy text-white px-2.5 py-1.5 rounded-lg hover:bg-navy/90 transition-colors">
+                   class="btn-xs btn-xs-solid">
                     Edit
                 </a>
                 <form action="{{ route('admin.pages.destroy', $page) }}" method="POST"
                       onsubmit="return confirm('Hapus halaman \"{{ $page->title }}\"? Tindakan ini tidak bisa dibatalkan.')">
                     @csrf @method('DELETE')
-                    <button class="text-xs text-red-400 hover:text-red-600 px-2.5 py-1.5 border border-red-100 rounded-lg transition-colors">
+                    <button class="btn-xs btn-xs-danger">
                         Hapus
                     </button>
                 </form>

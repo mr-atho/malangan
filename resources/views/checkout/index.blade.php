@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <h1 class="font-display text-3xl font-bold text-navy mb-8">Checkout</h1>
+    <x-page-title>Checkout</x-page-title>
 
     <form action="{{ route('checkout.store') }}" method="POST"
         x-data="{
@@ -32,11 +32,11 @@
             <div class="md:col-span-2 space-y-5">
 
                 {{-- Metode Pengiriman --}}
-                <x-card class="rounded-2xl border border-zinc-100 p-6">
-                    <h2 class="font-display text-lg font-bold text-navy mb-5">🚚 Metode Pengiriman</h2>
+                <x-card>
+                    <h2 class="h-card font-display text-navy mb-5">🚚 Metode Pengiriman</h2>
                     <div class="space-y-3.5">
                         <label class="flex items-start gap-4 p-4.5 border rounded-2xl cursor-pointer transition-all"
-                            :class="shippingType === 'pickup' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(197,168,128,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
+                            :class="shippingType === 'pickup' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(59,112,146,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
                             <input type="radio" name="shipping_type" value="pickup" x-model="shippingType" class="accent-gold mt-1">
                             <div class="flex-1">
                                 <p class="font-semibold text-sm text-zinc-900">🏪 Ambil di Toko</p>
@@ -45,7 +45,7 @@
                             </div>
                         </label>
                         <label class="flex items-start gap-4 p-4.5 border rounded-2xl cursor-pointer transition-all"
-                            :class="shippingType === 'local' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(197,168,128,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
+                            :class="shippingType === 'local' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(59,112,146,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
                             <input type="radio" name="shipping_type" value="local" x-model="shippingType" class="accent-gold mt-1">
                             <div class="flex-1">
                                 <p class="font-semibold text-sm text-zinc-900">📍 Pengiriman Dalam Kota Malang</p>
@@ -54,7 +54,7 @@
                             </div>
                         </label>
                         <label class="flex items-start gap-4 p-4.5 border rounded-2xl cursor-pointer transition-all"
-                            :class="shippingType === 'outside' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(197,168,128,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
+                            :class="shippingType === 'outside' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(59,112,146,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
                             <input type="radio" name="shipping_type" value="outside" x-model="shippingType" class="accent-gold mt-1">
                             <div class="flex-1">
                                 <p class="font-semibold text-sm text-zinc-900">🚛 Pengiriman Luar Kota</p>
@@ -76,19 +76,19 @@
                 </x-card>
 
                 {{-- Info Kontak (selalu tampil) --}}
-                <x-card class="rounded-2xl border border-zinc-100 p-6">
-                    <h2 class="font-display text-lg font-bold text-navy mb-5">👤 Informasi Kontak</h2>
+                <x-card>
+                    <h2 class="h-card font-display text-navy mb-5">👤 Informasi Kontak</h2>
                     <div class="grid sm:grid-cols-2 gap-4.5">
                         <div>
-                            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Nama *</label>
+                            <label class="field-label">Nama *</label>
                             <input type="text" name="shipping_name" value="{{ old('shipping_name', auth()->user()->name) }}" required
-                                class="w-full border-b border-t-0 border-l-0 border-r-0 border-zinc-200 rounded-none px-0 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-0 bg-transparent transition-colors @error('shipping_name') border-red-300 @enderror">
+                                class="field @error('shipping_name') border-red-300 @enderror">
                             @error('shipping_name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Nomor HP *</label>
+                            <label class="field-label">Nomor HP *</label>
                             <input type="text" name="shipping_phone" value="{{ old('shipping_phone', auth()->user()->phone) }}" required
-                                class="w-full border-b border-t-0 border-l-0 border-r-0 border-zinc-200 rounded-none px-0 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-0 bg-transparent transition-colors @error('shipping_phone') border-red-300 @enderror">
+                                class="field @error('shipping_phone') border-red-300 @enderror">
                             @error('shipping_phone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
                     </div>
@@ -96,34 +96,34 @@
 
                 {{-- Alamat Pengiriman (hanya jika bukan ambil di toko) --}}
                 <div x-show="shippingType !== 'pickup'" x-transition>
-                    <x-card class="rounded-2xl border border-zinc-100 p-6">
-                        <h2 class="font-display text-lg font-bold text-navy mb-5">📦 Alamat Pengiriman</h2>
+                    <x-card>
+                        <h2 class="h-card font-display text-navy mb-5">📦 Alamat Pengiriman</h2>
                         <div class="grid sm:grid-cols-2 gap-4.5">
                             <div>
-                                <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Kota *</label>
+                                <label class="field-label">Kota *</label>
                                 <input type="text" name="shipping_city" value="{{ old('shipping_city') }}"
                                     placeholder="Contoh: Malang"
-                                    class="w-full border-b border-t-0 border-l-0 border-r-0 border-zinc-200 rounded-none px-0 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-0 bg-transparent transition-colors">
+                                    class="field">
                                 @error('shipping_city')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Provinsi *</label>
+                                <label class="field-label">Provinsi *</label>
                                 <input type="text" name="shipping_province" value="{{ old('shipping_province', 'Jawa Timur') }}"
-                                    class="w-full border-b border-t-0 border-l-0 border-r-0 border-zinc-200 rounded-none px-0 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-0 bg-transparent transition-colors">
+                                    class="field">
                                 @error('shipping_province')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Kode Pos *</label>
+                                <label class="field-label">Kode Pos *</label>
                                 <input type="text" name="shipping_postal_code" value="{{ old('shipping_postal_code') }}"
                                     placeholder="65111"
-                                    class="w-full border-b border-t-0 border-l-0 border-r-0 border-zinc-200 rounded-none px-0 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-0 bg-transparent transition-colors">
+                                    class="field">
                                 @error('shipping_postal_code')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                             <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Alamat Lengkap *</label>
+                                <label class="field-label">Alamat Lengkap *</label>
                                 <textarea name="shipping_address" rows="3"
                                     placeholder="Jl. ..., RT/RW, Kelurahan, Kecamatan"
-                                    class="w-full border-b border-t-0 border-l-0 border-r-0 border-zinc-200 rounded-none px-0 py-2 text-sm focus:outline-none focus:border-gold focus:ring-0 bg-transparent transition-colors resize-none">{{ old('shipping_address', auth()->user()->address) }}</textarea>
+                                    class="field resize-none">{{ old('shipping_address', auth()->user()->address) }}</textarea>
                                 @error('shipping_address')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                         </div>
@@ -131,11 +131,11 @@
                 </div>
 
                 {{-- Metode Pembayaran --}}
-                <x-card class="rounded-2xl border border-zinc-100 p-6">
-                    <h2 class="font-display text-lg font-bold text-navy mb-5">💳 Metode Pembayaran</h2>
+                <x-card>
+                    <h2 class="h-card font-display text-navy mb-5">💳 Metode Pembayaran</h2>
                     <div class="space-y-3.5">
                         <label class="flex items-center gap-4 p-4.5 border rounded-2xl cursor-pointer transition-all"
-                            :class="paymentMethod === 'transfer' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(197,168,128,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
+                            :class="paymentMethod === 'transfer' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(59,112,146,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
                             <input type="radio" name="payment_method" value="transfer" x-model="paymentMethod" class="accent-gold">
                             <div>
                                 <p class="font-semibold text-sm text-zinc-900">🏦 Transfer Bank</p>
@@ -143,7 +143,7 @@
                             </div>
                         </label>
                         <label x-show="shippingType !== 'pickup'" class="flex items-center gap-4 p-4.5 border rounded-2xl cursor-pointer transition-all"
-                            :class="paymentMethod === 'cod' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(197,168,128,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
+                            :class="paymentMethod === 'cod' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(59,112,146,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
                             <input type="radio" name="payment_method" value="cod" x-model="paymentMethod" class="accent-gold">
                             <div>
                                 <p class="font-semibold text-sm text-zinc-900">💵 COD (Bayar di Tempat)</p>
@@ -151,7 +151,7 @@
                             </div>
                         </label>
                         <label x-show="shippingType === 'pickup'" class="flex items-center gap-4 p-4.5 border rounded-2xl cursor-pointer transition-all"
-                            :class="paymentMethod === 'store' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(197,168,128,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
+                            :class="paymentMethod === 'store' ? 'border-gold bg-gold/5 shadow-[0_4px_15px_rgba(59,112,146,0.05)]' : 'border-zinc-200 hover:border-zinc-300 bg-white'">
                             <input type="radio" name="payment_method" value="store" x-model="paymentMethod" class="accent-gold">
                             <div>
                                 <p class="font-semibold text-sm text-zinc-900">🏪 Bayar di Toko</p>
@@ -162,10 +162,10 @@
                 </x-card>
 
                 {{-- Catatan --}}
-                <x-card class="rounded-2xl border border-zinc-100 p-6">
-                    <label class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">📝 Catatan (opsional)</label>
+                <x-card>
+                    <label class="field-label">📝 Catatan (opsional)</label>
                     <input type="text" name="notes" value="{{ old('notes') }}" placeholder="Catatan khusus untuk penjual..."
-                        class="w-full border-b border-t-0 border-l-0 border-r-0 border-zinc-200 rounded-none px-0 py-2 text-sm focus:outline-none focus:border-gold focus:ring-0 bg-transparent transition-colors">
+                        class="field">
                 </x-card>
 
             </div>
@@ -173,12 +173,12 @@
             {{-- Order Summary --}}
             <div>
                 <x-card class="sticky top-24">
-                    <h3 class="font-display text-lg font-bold text-navy mb-5">Ringkasan Pesanan</h3>
+                    <h3 class="h-card font-display text-navy mb-5">Ringkasan Pesanan</h3>
                     <div class="space-y-3 text-sm max-h-48 overflow-y-auto pr-1">
                         @foreach($cart->items as $item)
                         <div class="flex gap-3">
                             <x-product-image class="w-10 h-10"
-                                :thumbnail="$item->product->thumbnail"
+                                :product="$item->product"
                                 :icon="$item->product->category->icon ?? '🛍️'" />
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs font-medium text-gray-700 line-clamp-2">{{ $item->product->name }}</p>

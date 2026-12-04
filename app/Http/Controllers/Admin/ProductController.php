@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -18,14 +20,15 @@ class ProductController extends Controller
         if ($request->search) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
-        $products = $query->latest()->paginate(20);
+        $products = $query->latest()->paginate(20)->withQueryString();
         return view('admin.products.index', compact('products'));
     }
 
     public function create()
     {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
-        return view('admin.products.create', compact('categories'));
+        $heroProducts = Product::inHero()->get();
+        return view('admin.products.create', compact('categories', 'heroProducts'));
     }
 
     public function store(Request $request)
@@ -46,6 +49,7 @@ class ProductController extends Controller
             'is_bestseller' => 'boolean',
         ]);
 
+        $data += $this->heroData($request);
         $data['slug'] = Str::slug($request->name) . '-' . Str::random(4);
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
@@ -55,7 +59,7 @@ class ProductController extends Controller
             $data['thumbnail'] = $request->file('thumbnail')->store('products', 'public');
         }
 
-        Product::create($data);
+        Product::create($data)->syncHeroOrder();
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil ditambahkan!');
     }
 
@@ -63,22 +67,37 @@ class ProductController extends Controller
     {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
         $product->load('images');
-        return view('admin.products.edit', compact('product', 'categories'));
+        $heroProducts = Product::inHero()->get();
+        return view('admin.products.edit', compact('product', 'categories', 'heroProducts'));
     }
 
     public function storeImages(Request $request, Product $product)
     {
-        $request->validate(['images.*' => 'required|image|max:2048']);
+        $request->validate([
+            'images' => 'required|array|max:20',
+            'images.*' => 'image|max:2048',
+        ], [
+            'images.required' => 'Pilih minimal satu gambar.',
+            'images.max' => 'Maksimal 20 gambar sekali unggah.',
+            'images.*.image' => 'File harus berupa gambar.',
+            'images.*.max' => 'Ukuran tiap gambar maksimal 2 MB.',
+            'images.*.uploaded' => 'Gambar gagal diunggah. Periksa ukuran filenya.',
+        ]);
 
-        $nextOrder = $product->images()->max('sort_order') + 1;
+        $nextOrder = (int) $product->images()->max('sort_order') + 1;
+        $first = null;
         foreach ($request->file('images') as $file) {
-            $path = $file->store('products', 'public');
-            ProductImage::create([
-                'product_id' => $product->id,
-                'image'      => $path,
-                'is_primary' => $product->images()->count() === 0,
+            $image = $product->images()->create([
+                'image' => $file->store('products', 'public'),
+                'is_primary' => false,
                 'sort_order' => $nextOrder++,
             ]);
+            $first ??= $image;
+        }
+
+        // Belum punya foto sungguhan: foto pertama langsung jadi gambar utama.
+        if (! $product->has_photo) {
+            $product->usePrimaryImage($first);
         }
 
         return back()->with('success', 'Gambar berhasil ditambahkan.');
@@ -86,16 +105,47 @@ class ProductController extends Controller
 
     public function setPrimaryImage(Product $product, ProductImage $image)
     {
-        $product->images()->update(['is_primary' => false]);
-        $image->update(['is_primary' => true]);
-        $product->update(['thumbnail' => $image->image]);
+        $product->usePrimaryImage($image);
+
         return back()->with('success', 'Gambar utama berhasil diubah.');
+    }
+
+    public function moveImage(Request $request, Product $product, ProductImage $image)
+    {
+        $direction = $request->validate(['direction' => 'required|in:up,down'])['direction'];
+
+        $images = $product->images()->get()->values();
+        $from = $images->search(fn ($item) => $item->is($image));
+        $to = $direction === 'up' ? $from - 1 : $from + 1;
+
+        if ($images->has($to)) {
+            $images->splice($to, 0, $images->splice($from, 1)->all());
+            $images->values()->each(fn ($item, $i) => $item->update(['sort_order' => $i + 1]));
+        }
+
+        return back()->with('success', 'Urutan gambar diperbarui.');
     }
 
     public function destroyImage(Product $product, ProductImage $image)
     {
-        Storage::disk('public')->delete($image->image);
+        $path = $image->image;
         $image->delete();
+
+        // Gambar utama dihapus: foto sungguhan berikutnya menggantikan, atau kembali ke ilustrasi.
+        if ($product->thumbnail === $path) {
+            $product->usePrimaryImage(
+                $product->images()->get()->first(fn ($item) => ! Product::isPlaceholderPhoto($item->image))
+            );
+        }
+
+        // File tetap disimpan bila masih dipakai, termasuk di riwayat pesanan.
+        $inUse = ProductImage::where('image', $path)->exists()
+            || Product::where('thumbnail', $path)->exists()
+            || OrderItem::where('product_thumbnail', $path)->exists();
+        if (! $inUse) {
+            Storage::disk('public')->delete($path);
+        }
+
         return back()->with('success', 'Gambar berhasil dihapus.');
     }
 
@@ -114,21 +164,43 @@ class ProductController extends Controller
             'thumbnail' => 'nullable|image|max:2048',
         ]);
 
+        $data += $this->heroData($request, $product);
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_bestseller'] = $request->boolean('is_bestseller');
 
         if ($request->hasFile('thumbnail')) {
             $data['thumbnail'] = $request->file('thumbnail')->store('products', 'public');
+            $product->images()->update(['is_primary' => false]);
         }
 
         $product->update($data);
+        $product->syncHeroOrder();
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui!');
     }
 
     public function destroy(Product $product)
     {
         $product->delete();
+        Product::renumberHero();
         return back()->with('success', 'Produk berhasil dihapus.');
+    }
+
+    /** Validasi pilihan hero; batas hanya dihitung untuk produk aktif. */
+    private function heroData(Request $request, ?Product $product = null): array
+    {
+        $request->validate(['hero_order' => 'nullable|integer|between:1,' . Product::HERO_LIMIT]);
+        $isHero = $request->boolean('is_hero');
+
+        if ($isHero && $request->boolean('is_active')) {
+            $used = Product::inHero()->when($product, fn ($q) => $q->whereKeyNot($product->id))->count();
+            if ($used >= Product::HERO_LIMIT) {
+                throw ValidationException::withMessages([
+                    'is_hero' => 'Hero sudah berisi ' . Product::HERO_LIMIT . ' produk. Keluarkan salah satu dulu.',
+                ]);
+            }
+        }
+
+        return ['is_hero' => $isHero, 'hero_order' => (int) $request->input('hero_order', 1) ?: 1];
     }
 }

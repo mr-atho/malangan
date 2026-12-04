@@ -2,26 +2,26 @@
 @section('title', 'Notifikasi')
 
 @section('admin-content')
-<div class="flex items-center justify-between mb-5">
+<div class="flex flex-wrap gap-3 items-center justify-between mb-5">
     <p class="text-sm text-gray-400">{{ $notifications->total() }} notifikasi</p>
     <div class="flex gap-2">
         <form action="{{ route('admin.notifications.mark-all-read') }}" method="POST">
             @csrf @method('PATCH')
-            <button class="text-xs border border-gray-200 text-gray-500 hover:text-navy px-3 py-1.5 rounded-lg transition-colors">
+            <button class="btn-xs">
                 Tandai Semua Dibaca
             </button>
         </form>
         <form action="{{ route('admin.notifications.destroy-all') }}" method="POST"
               onsubmit="return confirm('Hapus semua notifikasi?')">
             @csrf @method('DELETE')
-            <button class="text-xs border border-red-100 text-red-400 hover:text-red-600 px-3 py-1.5 rounded-lg transition-colors">
+            <button class="btn-xs btn-xs-danger">
                 Hapus Semua
             </button>
         </form>
     </div>
 </div>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+<div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
     @forelse($notifications as $notif)
     @php
         $data = $notif->data;

@@ -11,148 +11,10 @@
     ['label' => $product->name],
 ]" />
 
-@php
-    $allImages = collect();
-    if ($product->thumbnail) {
-        $allImages->push(asset('storage/' . $product->thumbnail));
-    }
-    foreach ($product->images as $img) {
-        $url = asset('storage/' . $img->image);
-        if (!$allImages->contains($url)) $allImages->push($url);
-    }
-    $allImages = $allImages->values()->toArray();
-@endphp
-
-<script>
-window._productImgs = @json($allImages);
-function productGallery() {
-    return {
-        imgs: window._productImgs,
-        cur: 0,
-        modal: false,
-        tx: 0,
-        get multi() { return this.imgs.length > 1; },
-        prev()  { this.cur = (this.cur - 1 + this.imgs.length) % this.imgs.length; },
-        next()  { this.cur = (this.cur + 1) % this.imgs.length; },
-        go(i)   { this.cur = i; },
-        open(i) { this.cur = i; this.modal = true; document.body.style.overflow = 'hidden'; },
-        close() { this.modal = false; document.body.style.overflow = ''; },
-        swipeStart(e) { this.tx = e.changedTouches[0].screenX; },
-        swipeEnd(e)   { const d = this.tx - e.changedTouches[0].screenX; if (Math.abs(d) > 50) { d > 0 ? this.next() : this.prev(); } }
-    };
-}
-</script>
-
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start mb-16">
 
-        {{-- LEFT: Image Gallery --}}
-        <div class="lg:col-span-5" x-data="productGallery()" @keydown.escape.window="if(modal) close()">
-
-            {{-- Main image --}}
-            <div class="relative aspect-square bg-cream rounded-2xl overflow-hidden border border-gray-100 cursor-zoom-in mb-3 group"
-                 @click="open(cur)" @touchstart="swipeStart($event)" @touchend="swipeEnd($event)">
-
-                <template x-if="imgs.length > 0">
-                    <img :src="imgs[cur]" alt="{{ $product->name }}"
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 select-none">
-                </template>
-                <template x-if="imgs.length === 0">
-                    <div class="w-full h-full flex items-center justify-center text-8xl text-gray-200">
-                        {{ $product->category->icon ?? '🛍️' }}
-                    </div>
-                </template>
-
-                {{-- Badges --}}
-                <div class="absolute top-4 left-4 flex flex-col gap-2">
-                    @if($product->discount_percent > 0)
-                        <span class="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">-{{ $product->discount_percent }}%</span>
-                    @endif
-                    @if($product->is_bestseller)
-                        <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">🔥 Terlaris</span>
-                    @endif
-                    @if($product->stock <= 0)
-                        <span class="bg-gray-700 text-white text-xs font-bold px-3 py-1 rounded-full shadow">Habis</span>
-                    @endif
-                </div>
-
-                {{-- Zoom hint --}}
-                <div class="absolute bottom-4 right-4 bg-white/80 backdrop-blur-sm text-gray-500 text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    Perbesar
-                </div>
-
-                {{-- Prev/Next arrows (if multiple images) --}}
-                <template x-if="multi">
-                    <div>
-                        <button @click.stop="prev()"
-                                class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 hover:bg-white rounded-full shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
-                            <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <button @click.stop="next()"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 hover:bg-white rounded-full shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
-                            <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </button>
-                    </div>
-                </template>
-            </div>
-
-            {{-- Thumbnail strip --}}
-            <template x-if="multi">
-                <div class="flex gap-3 overflow-x-auto pb-1">
-                    <template x-for="(img, i) in imgs" :key="i">
-                        <button @click="go(i)"
-                                class="flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all duration-200"
-                                :class="cur === i ? 'border-navy opacity-100 shadow-md' : 'border-transparent opacity-50 hover:opacity-75'">
-                            <img :src="img" class="w-full h-full object-cover select-none">
-                        </button>
-                    </template>
-                </div>
-            </template>
-
-            {{-- Lightbox --}}
-            <div x-show="modal" x-cloak
-                 class="fixed inset-0 z-[110] flex items-center justify-center"
-                 x-transition:enter="transition-opacity duration-200"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 x-transition:leave="transition-opacity duration-200"
-                 x-transition:leave-start="opacity-100"
-                 x-transition:leave-end="opacity-0"
-                 @touchstart="swipeStart($event)" @touchend="swipeEnd($event)">
-
-                <div class="absolute inset-0 bg-gray-950/95" @click="close()"></div>
-
-                <button @click="close()"
-                        class="absolute top-5 right-5 z-20 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors border border-white/10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-
-                <template x-if="multi">
-                    <div class="absolute top-6 left-1/2 -translate-x-1/2 z-20 bg-white/10 border border-white/10 text-white/80 text-xs font-semibold px-4 py-1.5 rounded-full">
-                        <span x-text="cur + 1"></span> / <span x-text="imgs.length"></span>
-                    </div>
-                </template>
-
-                <template x-if="multi">
-                    <div>
-                        <button @click="prev()"
-                                class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-full flex items-center justify-center transition-colors">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <button @click="next()"
-                                class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/20 border border-white/10 text-white rounded-full flex items-center justify-center transition-colors">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                        </button>
-                    </div>
-                </template>
-
-                <div class="relative z-10 w-full px-16 sm:px-24 flex items-center justify-center" style="max-height:85vh">
-                    <img :src="imgs[cur]" alt="{{ $product->name }}"
-                         class="max-w-full max-h-[82vh] object-contain rounded-2xl shadow-2xl select-none mx-auto block">
-                </div>
-            </div>
-        </div>
+        <x-product-gallery :product="$product" class="lg:col-span-5 min-w-0 lg:sticky lg:top-24" />
 
         {{-- RIGHT: Purchase panel --}}
         <div class="lg:col-span-7">
@@ -160,10 +22,10 @@ function productGallery() {
             {{-- Category + Name + Origin + Rating --}}
             <div class="mb-5">
                 <a href="{{ route('products.index', ['category' => $product->category->slug]) }}"
-                   class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-gold hover:text-navy transition-colors mb-2">
+                   class="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-gold hover:text-navy transition-colors mb-2">
                     {{ $product->category->icon }} {{ $product->category->name }}
                 </a>
-                <h1 class="font-display text-2xl md:text-3xl font-bold text-navy leading-tight mb-2">{{ $product->name }}</h1>
+                <h1 class="h-page font-display text-navy mb-2">{{ $product->name }}</h1>
                 <div class="flex items-center flex-wrap gap-3">
                     @if($product->origin)
                         <span class="text-sm text-gray-400 flex items-center gap-1">
@@ -188,7 +50,7 @@ function productGallery() {
 
             {{-- Price --}}
             <div class="flex items-center gap-3 pb-5 border-b border-gray-100 mb-5">
-                <span class="text-3xl font-bold text-navy tracking-tight">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
+                <span class="font-display text-3xl font-extrabold text-navy">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
                 @if($product->original_price)
                     <span class="text-sm text-gray-400 line-through">Rp {{ number_format($product->original_price, 0, ',', '.') }}</span>
                     <span class="bg-red-50 text-red-500 text-xs font-bold px-2.5 py-1 rounded-full border border-red-100">-{{ $product->discount_percent }}%</span>
@@ -217,7 +79,7 @@ function productGallery() {
 
                 {{-- Qty + Button --}}
                 <div class="flex items-stretch gap-3">
-                    <div class="flex items-center border border-gray-200 rounded-2xl bg-white flex-shrink-0 overflow-hidden">
+                    <div class="flex items-center border-[1.5px] border-gray-200 rounded-full bg-white flex-shrink-0 overflow-hidden">
                         <button type="button" onclick="changeQty(-1)"
                                 class="w-11 h-12 flex items-center justify-center text-gray-400 hover:text-navy hover:bg-gray-50 transition-colors text-lg select-none">
                             −
@@ -230,7 +92,7 @@ function productGallery() {
                         </button>
                     </div>
                     <button type="submit"
-                            class="flex-1 h-12 bg-navy text-white text-sm font-semibold rounded-2xl flex items-center justify-center gap-2 hover:bg-[#2d4a6b] transition-colors shadow-sm">
+                            class="btn-primary flex-1 h-12">
                         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         Tambah ke Keranjang
                     </button>
@@ -244,7 +106,7 @@ function productGallery() {
             @endif
 
             {{-- Accordion --}}
-            <div class="border border-gray-100 rounded-2xl overflow-hidden divide-y divide-gray-100" x-data="{ open: null }">
+            <div class="border border-gray-100 rounded-3xl bg-white overflow-hidden divide-y divide-gray-100" x-data="{ open: null }">
 
                 {{-- Deskripsi --}}
                 <div>
@@ -359,8 +221,8 @@ function productGallery() {
     <div class="border-t border-gray-100 pt-14 mb-14">
         <div class="flex items-center justify-between mb-8">
             <div>
-                <p class="text-[10px] font-bold tracking-widest uppercase text-gold mb-1">Dari Pembeli</p>
-                <h2 class="font-display text-2xl font-bold text-navy">Ulasan ({{ $product->reviews->count() }})</h2>
+                <p class="text-xs font-bold tracking-widest uppercase text-gold mb-1">Dari Pembeli</p>
+                <h2 class="h-section font-display text-navy">Ulasan ({{ $product->reviews->count() }})</h2>
             </div>
             {{-- Average rating summary --}}
             <div class="text-center hidden sm:block">
@@ -377,7 +239,7 @@ function productGallery() {
         </div>
         <div class="grid md:grid-cols-2 gap-5">
             @foreach($product->reviews->take(4) as $review)
-            <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
+            <div class="bg-white border border-gray-100 rounded-3xl p-5 shadow-sm">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-9 h-9 bg-navy rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         {{ substr($review->user->name, 0, 1) }}
@@ -407,8 +269,8 @@ function productGallery() {
     <div class="border-t border-gray-100 pt-14">
         <div class="flex items-end justify-between mb-8">
             <div>
-                <p class="text-[10px] font-bold tracking-widest uppercase text-gold mb-1">Mungkin Kamu Suka</p>
-                <h2 class="font-display text-2xl font-bold text-navy">Produk Serupa</h2>
+                <p class="text-xs font-bold tracking-widest uppercase text-gold mb-1">Mungkin Kamu Suka</p>
+                <h2 class="h-section font-display text-navy">Produk Serupa</h2>
             </div>
             <a href="{{ route('products.index', ['category' => $product->category->slug]) }}"
                class="text-sm font-semibold text-navy hover:text-gold transition-colors flex items-center gap-1 hidden sm:flex">
@@ -416,7 +278,7 @@ function productGallery() {
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             @foreach($relatedProducts as $prod)
                 @include('components.product-card', ['product' => $prod])
             @endforeach

@@ -15,13 +15,13 @@ class OrderController extends Controller
         if ($request->status) {
             $query->where('status', $request->status);
         }
-        $orders = $query->latest()->paginate(20);
+        $orders = $query->latest()->paginate(20)->withQueryString();
         return view('admin.orders.index', compact('orders'));
     }
 
     public function show(Order $order)
     {
-        $order->load('items', 'user');
+        $order->load('items.product.category', 'user');
         return view('admin.orders.show', compact('order'));
     }
 

@@ -23,6 +23,14 @@ class Order extends Model
         'delivered_at' => 'datetime',
     ];
 
+    public const STATUSES = [
+        'pending' => 'Menunggu Pembayaran',
+        'processing' => 'Diproses',
+        'shipped' => 'Dikirim',
+        'delivered' => 'Terkirim',
+        'cancelled' => 'Dibatalkan',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -35,14 +43,7 @@ class Order extends Model
 
     public function getStatusLabelAttribute()
     {
-        return match ($this->status) {
-            'pending' => 'Menunggu Pembayaran',
-            'processing' => 'Diproses',
-            'shipped' => 'Dikirim',
-            'delivered' => 'Terkirim',
-            'cancelled' => 'Dibatalkan',
-            default => $this->status,
-        };
+        return self::STATUSES[$this->status] ?? $this->status;
     }
 
     public function getStatusColorAttribute()

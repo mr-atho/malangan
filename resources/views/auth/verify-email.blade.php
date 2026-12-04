@@ -7,8 +7,8 @@
         <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 icon-bg-navy">
             <svg class="w-7 h-7 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
         </div>
-        <h1 class="font-display text-2xl font-bold text-navy">Cek Email Anda</h1>
-        <p class="text-sm mt-2 max-w-xs mx-auto" style="color:#6b7280;">Kami telah mengirimkan kode OTP ke email Anda. Masukkan kode tersebut untuk memverifikasi akun.</p>
+        <h1 class="h-page font-display text-navy">Cek Email Anda</h1>
+        <p class="text-sm mt-2 max-w-xs mx-auto" style="color:#5F6959;">Kami telah mengirimkan kode OTP ke email Anda. Masukkan kode tersebut untuk memverifikasi akun.</p>
     </div>
 
     @if(session('status') === 'otp-sent')
@@ -31,7 +31,7 @@
     <div class="mt-6 pt-5 border-t border-gray-100 text-center">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="text-xs" style="color:#9ca3af;">Keluar dari akun ini</button>
+            <button type="submit" class="text-xs" style="color:#6F7968;">Keluar dari akun ini</button>
         </form>
     </div>
 </div>

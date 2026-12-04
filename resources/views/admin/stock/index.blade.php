@@ -34,7 +34,7 @@
 </div>
 
 {{-- Table --}}
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+<div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-x-auto">
     <table class="w-full text-sm">
         <thead>
             <tr class="bg-gray-50 border-b border-gray-100">
@@ -49,13 +49,7 @@
             <tr class="hover:bg-gray-50/50 transition-colors" x-data="{ stock: {{ $product->stock }} }">
                 <td class="px-5 py-3.5">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-lg flex-shrink-0 overflow-hidden">
-                            @if($product->thumbnail)
-                                <img src="{{ asset('storage/' . $product->thumbnail) }}" class="w-full h-full object-cover">
-                            @else
-                                {{ $product->category->icon ?? '🛍️' }}
-                            @endif
-                        </div>
+                        <x-product-image class="w-9 h-9" :product="$product" />
                         <div>
                             <p class="font-medium text-gray-800">{{ $product->name }}</p>
                             <a href="{{ route('admin.products.edit', $product) }}" class="text-xs text-gray-400 hover:text-navy transition-colors">Edit produk →</a>
@@ -85,13 +79,13 @@
                             <button type="button" onclick="let i=this.nextElementSibling; i.value=Math.max(0,+i.value-1)"
                                     class="px-3 py-2.5 text-gray-400 hover:bg-gray-100 hover:text-navy transition-colors font-bold text-lg leading-none select-none">−</button>
                             <input type="number" name="stock" value="{{ $product->stock }}" min="0"
-                                   class="w-20 text-center text-sm font-bold text-gray-800 border-x-2 border-gray-200 py-2.5 outline-none bg-white"
+                                   class="w-16 border-0 text-center text-sm font-semibold bg-transparent focus:ring-0"
                                    style="appearance:textfield;-moz-appearance:textfield;">
                             <button type="button" onclick="let i=this.previousElementSibling; i.value=+i.value+1"
                                     class="px-3 py-2.5 text-gray-400 hover:bg-gray-100 hover:text-navy transition-colors font-bold text-lg leading-none select-none">+</button>
                         </div>
                         <button type="submit"
-                                class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy text-white text-xs font-semibold rounded-xl hover:bg-[#2d4a6b] transition-colors shadow-sm whitespace-nowrap">
+                                class="btn-xs btn-xs-solid whitespace-nowrap">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             Simpan
                         </button>

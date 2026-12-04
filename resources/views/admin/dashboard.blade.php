@@ -14,7 +14,7 @@
         ];
     @endphp
     @foreach($statsConfig as $s)
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
         <div class="flex items-center justify-between mb-3">
             <div class="w-10 h-10 {{ $s['color'] }} rounded-xl flex items-center justify-center text-xl">{{ $s['icon'] }}</div>
         </div>
@@ -32,9 +32,9 @@
 
 <div class="grid lg:grid-cols-2 gap-6">
     {{-- Recent Orders --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h3 class="font-display font-bold text-navy">Pesanan Terbaru</h3>
+            <h3 class="h-card font-display text-navy">Pesanan Terbaru</h3>
             <a href="{{ route('admin.orders.index') }}" class="text-xs text-navy hover:text-gold font-medium">Lihat semua →</a>
         </div>
         <div class="divide-y divide-gray-50">
@@ -56,9 +56,9 @@
     </div>
 
     {{-- Low Stock --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h3 class="font-display font-bold text-navy">⚠ Stok Menipis</h3>
+            <h3 class="h-card font-display text-navy">⚠ Stok Menipis</h3>
             <a href="{{ route('admin.products.index') }}" class="text-xs text-navy hover:text-gold font-medium">Kelola →</a>
         </div>
         <div class="divide-y divide-gray-50">

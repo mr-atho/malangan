@@ -31,6 +31,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{orderNumber}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/pesanan/{orderNumber}/pesan-lagi', [OrderController::class, 'reorder'])->name('orders.reorder');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -43,8 +44,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::resource('products', Admin\ProductController::class);
     Route::post('products/{product}/images', [Admin\ProductController::class, 'storeImages'])->name('products.images.store');
-    Route::patch('products/{product}/images/{image}/primary', [Admin\ProductController::class, 'setPrimaryImage'])->name('products.images.primary');
-    Route::delete('products/{product}/images/{image}', [Admin\ProductController::class, 'destroyImage'])->name('products.images.destroy');
+    Route::patch('products/{product}/images/{image}/primary', [Admin\ProductController::class, 'setPrimaryImage'])->scopeBindings()->name('products.images.primary');
+    Route::patch('products/{product}/images/{image}/move', [Admin\ProductController::class, 'moveImage'])->scopeBindings()->name('products.images.move');
+    Route::delete('products/{product}/images/{image}', [Admin\ProductController::class, 'destroyImage'])->scopeBindings()->name('products.images.destroy');
     Route::resource('categories', Admin\CategoryController::class)->except(['show']);
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
@@ -53,9 +55,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('banners', [Admin\BannerController::class, 'index'])->name('banners.index');
     Route::post('banners', [Admin\BannerController::class, 'store'])->name('banners.store');
+    Route::get('banners/{banner}/edit', [Admin\BannerController::class, 'edit'])->name('banners.edit');
+    Route::put('banners/{banner}', [Admin\BannerController::class, 'update'])->name('banners.update');
     Route::delete('banners/{banner}', [Admin\BannerController::class, 'destroy'])->name('banners.destroy');
 
     Route::resource('pages', Admin\PageController::class)->except(['show']);
+
+    Route::get('pengaturan', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('pengaturan', [Admin\SettingController::class, 'update'])->name('settings.update');
 
     Route::get('stok', [Admin\StockController::class, 'index'])->name('stock.index');
     Route::patch('stok/{product}', [Admin\StockController::class, 'update'])->name('stock.update');

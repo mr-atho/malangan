@@ -4,10 +4,10 @@
 @section('admin-content')
 <div class="flex items-center justify-between gap-4 mb-6">
     <div>
-        <h2 class="font-display text-xl font-bold text-navy">Manajemen Produk</h2>
+        <h2 class="h-card font-display text-navy">Manajemen Produk</h2>
         <p class="text-sm text-gray-500 mt-0.5">{{ $products->total() }} produk</p>
     </div>
-    <a href="{{ route('admin.products.create') }}" class="bg-navy text-white font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-[#2d4a6b] transition-colors flex items-center gap-2 whitespace-nowrap shadow-sm">
+    <a href="{{ route('admin.products.create') }}" class="btn-primary whitespace-nowrap">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         Tambah Produk
     </a>
@@ -50,12 +50,13 @@
                 <td class="px-5 py-3.5">
                     <div class="flex items-center gap-3">
                         <x-product-image class="w-10 h-10"
-                            :thumbnail="$product->thumbnail"
+                            :product="$product"
                             :icon="$product->category->icon ?? '🛍️'" />
                         <div class="min-w-0">
                             <p class="font-medium text-gray-800">{{ $product->name }}</p>
                             @if($product->is_featured)<span class="text-xs text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">Unggulan</span>@endif
                             @if($product->is_bestseller)<span class="text-xs text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded ml-1">Laris</span>@endif
+                            @if($product->is_hero)<span class="text-xs text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded ml-1">Hero {{ $product->hero_order }}</span>@endif
                         </div>
                     </div>
                 </td>
@@ -69,10 +70,10 @@
                 </td>
                 <td class="px-5 py-3.5 text-right">
                     <div class="flex items-center justify-end gap-2">
-                        <a href="{{ route('admin.products.edit', $product) }}" class="text-navy hover:text-gold text-xs font-medium px-3 py-1.5 border border-gray-200 rounded-lg hover:border-gold transition-colors">Edit</a>
+                        <a href="{{ route('admin.products.edit', $product) }}" class="btn-xs">Edit</a>
                         <form action="{{ route('admin.products.destroy', $product) }}" method="POST" onsubmit="return confirm('Hapus produk ini?')">
                             @csrf @method('DELETE')
-                            <button class="text-red-500 hover:text-red-600 text-xs font-medium px-3 py-1.5 border border-gray-200 rounded-lg hover:border-red-200 transition-colors">Hapus</button>
+                            <button class="btn-xs btn-xs-danger">Hapus</button>
                         </form>
                     </div>
                 </td>

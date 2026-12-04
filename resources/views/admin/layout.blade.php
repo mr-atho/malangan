@@ -6,27 +6,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') | malangan.com</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    @include('layouts.partials.theme')
     <style>
-        :root {
-            --navy: #3B5F8A;
-            --gold: #D4956A;
-            --gold-dk: #C07A50;
-            --cream: #F6F8FB;
-        }
-        body { font-family: 'Inter', sans-serif; color: #191919; }
-        .font-display { font-family: 'Playfair Display', serif; }
-        .bg-navy { background-color: #3B5F8A; }
-        .text-navy { color: #3B5F8A; }
-        .text-gold { color: #D4956A; }
-        .bg-gold { background-color: #D4956A; }
-        .sidebar-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 500; color: rgba(255,255,255,0.7); transition: all 0.15s; }
-        .sidebar-link:hover, .sidebar-link.active { background-color: rgba(255,255,255,0.13); color: white; }
-        .sidebar-link.active { color: #D4956A; }
+        .sidebar-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 500; color: #fff; transition: all 0.15s; }
+        .sidebar-link:hover, .sidebar-link.active { background-color: rgba(255,255,255,0.16); color: white; }
+        .sidebar-link.active { background-color: #fff; color: var(--leaf); font-weight: 700; }
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-gray-50 antialiased">
+<body class="bg-[var(--surface)] antialiased">
 <div class="flex h-screen overflow-hidden" x-data="{ open: false }">
 
     {{-- Mobile overlay --}}
@@ -50,10 +38,10 @@
                     </div>
                 @else
                     <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center font-display font-bold text-navy text-xs">M</div>
-                    <span class="font-display font-bold text-white text-base">malangan<span class="text-gold">.com</span></span>
+                    <span class="font-display font-bold text-white text-base">malangan<span style="color:var(--sun)">.com</span></span>
                 @endif
             </a>
-            <p class="text-white/40 text-xs mt-1">Panel Admin</p>
+            <p class="text-white/90 text-xs mt-1">Panel Admin</p>
         </div>
         <nav class="p-4 flex-1 space-y-1">
             <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
@@ -92,6 +80,10 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 Halaman
             </a>
+            <a href="{{ route('admin.settings.edit') }}" class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                Pengaturan
+            </a>
             @php $unreadCount = auth()->user()->unreadNotifications->count(); @endphp
             <a href="{{ route('admin.notifications.index') }}" class="sidebar-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
                 <div class="relative">
@@ -108,15 +100,15 @@
         </nav>
         <div class="p-4 border-t border-white/10">
             <div class="flex items-center gap-3 mb-3">
-                <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center text-navy font-bold text-xs">{{ substr(auth()->user()->name, 0, 1) }}</div>
+                <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center text-navy font-bold text-xs">{{ substr(auth()->user()->name, 0, 1) }}</div>
                 <div class="min-w-0">
                     <p class="text-white text-xs font-medium truncate">{{ auth()->user()->name }}</p>
-                    <p class="text-white/40 text-xs truncate">Admin</p>
+                    <p class="text-white/90 text-xs truncate">Admin</p>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="sidebar-link w-full text-red-400 hover:text-red-300">
+                <button type="submit" class="sidebar-link w-full text-white">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                     Keluar
                 </button>
@@ -131,7 +123,7 @@
                 <button @click="open = !open" class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:text-navy hover:bg-gray-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <h1 class="font-display text-xl font-bold text-navy">@yield('title', 'Dashboard')</h1>
+                <h1 class="h-bar font-display text-navy">@yield('title', 'Dashboard')</h1>
             </div>
             <a href="{{ route('home') }}" class="text-sm text-gray-500 hover:text-navy transition-colors flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -148,6 +140,8 @@
         <main class="flex-1 overflow-y-auto p-6">
             @yield('admin-content')
         </main>
+
+        <footer class="flex-shrink-0 bg-white border-t border-gray-200 px-4 sm:px-6 py-3 text-gray-500"><x-site-credit /></footer>
     </div>
 </div>
 @stack('scripts')

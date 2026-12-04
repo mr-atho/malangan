@@ -14,7 +14,7 @@
     {{-- Collection Page Header & Toolbar --}}
     <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-zinc-100 pb-6 mb-8 gap-4">
         <div>
-            <h1 class="font-display text-3xl font-bold tracking-tight text-zinc-900">
+            <h1 class="h-page font-display">
                 {{ $currentCategory ? $currentCategory->name : 'Semua Produk' }}
             </h1>
             <p class="text-xs text-zinc-400 mt-1.5 font-medium tracking-wide">
@@ -25,7 +25,7 @@
         <div class="flex items-center gap-3 self-start md:self-auto">
             {{-- Filter button trigger --}}
             <button @click="filterOpen = true"
-                    class="inline-flex items-center gap-2 border border-zinc-200 rounded-full px-5 py-2.5 text-xs font-semibold text-zinc-700 bg-white hover:border-gold hover:text-gold transition-all shadow-sm">
+                    class="btn-ghost">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                 </svg>
@@ -39,7 +39,7 @@
                 @if(request('min_price'))<input type="hidden" name="min_price" value="{{ request('min_price') }}">@endif
                 @if(request('max_price'))<input type="hidden" name="max_price" value="{{ request('max_price') }}">@endif
                 <select name="sort" onchange="this.form.submit()"
-                        class="border border-zinc-200 rounded-full px-5 py-2.5 text-xs font-semibold focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold bg-white text-zinc-700 cursor-pointer hover:border-zinc-300 transition-colors shadow-sm">
+                        class="field !w-auto">
                     <option value="latest"     {{ request('sort','latest') === 'latest'     ? 'selected' : '' }}>Terbaru</option>
                     <option value="price_asc"  {{ request('sort') === 'price_asc'           ? 'selected' : '' }}>Harga: Terendah</option>
                     <option value="price_desc" {{ request('sort') === 'price_desc'          ? 'selected' : '' }}>Harga: Tertinggi</option>
@@ -75,7 +75,7 @@
                 <div class="h-full flex flex-col bg-white shadow-2xl border-r border-zinc-100 py-6 px-6 overflow-y-auto">
                     {{-- Drawer Title --}}
                     <div class="flex items-center justify-between border-b border-zinc-100 pb-5 mb-6">
-                        <h2 class="font-display text-lg font-bold text-zinc-900 tracking-wide flex items-center gap-2">
+                        <h2 class="h-card font-display flex items-center gap-2">
                             <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                             Filter Katalog
                         </h2>
@@ -86,7 +86,7 @@
                     
                     {{-- Categories --}}
                     <div class="mb-8">
-                        <h3 class="font-semibold text-zinc-900 mb-3.5 font-display text-sm tracking-wide">Kategori</h3>
+                        <h3 class="h-card mb-3.5 font-display">Kategori</h3>
                         <ul class="space-y-1.5">
                             <li>
                                 <a href="{{ route('products.index') }}" 
@@ -108,24 +108,24 @@
 
                     {{-- Price range --}}
                     <div class="border-t border-zinc-100 pt-6">
-                        <h3 class="font-semibold text-zinc-900 mb-3.5 font-display text-sm tracking-wide">Harga</h3>
+                        <h3 class="h-card mb-3.5 font-display">Harga</h3>
                         <form method="GET" action="{{ route('products.index') }}" class="space-y-3">
                             @if(request('category'))<input type="hidden" name="category" value="{{ request('category') }}">@endif
                             @if(request('search'))<input type="hidden" name="search" value="{{ request('search') }}">@endif
                             @if(request('sort'))<input type="hidden" name="sort" value="{{ request('sort') }}">@endif
                             
                             <div class="space-y-2">
-                                <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Harga Minimal</label>
+                                <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">Harga Minimal</label>
                                 <input type="number" name="min_price" placeholder="Rp 0" value="{{ request('min_price') }}"
-                                       class="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors">
+                                       class="field">
                             </div>
                             <div class="space-y-2 mb-4">
-                                <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Harga Maksimal</label>
+                                <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">Harga Maksimal</label>
                                 <input type="number" name="max_price" placeholder="Rp 0" value="{{ request('max_price') }}"
-                                       class="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors">
+                                       class="field">
                             </div>
                             
-                            <button type="submit" class="w-full bg-navy text-white text-xs font-semibold py-3.5 rounded-xl hover:bg-[#2d4a6b] transition-all shadow-sm uppercase tracking-widest">Terapkan Filter</button>
+                            <button type="submit" class="btn-primary w-full">Terapkan Filter</button>
                         </form>
                     </div>
                 </div>
@@ -178,7 +178,7 @@
                 description="Coba gunakan kata kunci lain atau bersihkan filter pencarian."
                 actionLabel="Lihat Semua Produk" actionHref="{{ route('products.index') }}" />
         @else
-            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
                 @foreach($products as $product)
                     @include('components.product-card', ['product' => $product])
                 @endforeach

@@ -5,7 +5,7 @@
 
 <div class="flex items-center justify-between mb-6">
     <div>
-        <h2 class="font-display text-xl font-bold text-navy">Pengguna Terdaftar</h2>
+        <h2 class="h-card font-display text-navy">Pengguna Terdaftar</h2>
         <p class="text-sm text-gray-500 mt-0.5">Total {{ $users->total() }} pengguna</p>
     </div>
 </div>
@@ -25,7 +25,7 @@
     </x-search-bar>
 </div>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+<div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-x-auto">
     <table class="w-full text-sm">
         <thead>
             <tr class="bg-gray-50 border-b border-gray-100">
@@ -68,11 +68,11 @@
                 <td class="px-4 py-4">
                     <div class="flex items-center gap-2 justify-end">
                         <a href="{{ route('admin.users.show', $user) }}"
-                           class="text-xs px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 font-medium transition-colors">
+                           class="btn-xs">
                             Detail
                         </a>
                         <a href="{{ route('admin.users.edit', $user) }}"
-                           class="text-xs px-3 py-1.5 rounded-lg bg-navy/10 text-navy hover:bg-navy/20 font-medium transition-colors">
+                           class="btn-xs">
                             Edit
                         </a>
                     </div>

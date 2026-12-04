@@ -15,15 +15,13 @@
         ? 'input-search'
         : 'input-admin pl-10 ' . ($hasValue && $resetUrl ? 'pr-9' : '');
 
-    $btnClass = $variant === 'frontend'
-        ? 'px-6 py-3 bg-navy text-white text-sm font-semibold rounded-xl hover:bg-[#2d4a6b] transition-colors shadow-sm whitespace-nowrap'
-        : 'px-6 py-2.5 bg-navy text-white text-sm font-semibold rounded-xl hover:bg-[#2d4a6b] transition-colors shadow-sm whitespace-nowrap';
+    $btnClass = 'btn-primary whitespace-nowrap';
 @endphp
 
-<form action="{{ $action }}" method="GET" class="flex gap-3">
+<form action="{{ $action }}" method="GET" class="flex flex-wrap gap-3">
     {{ $slot }}
 
-    <div class="relative flex-1">
+    <div class="relative flex-1 min-w-[180px]">
         <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
              fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -52,7 +50,7 @@
 
     @if($hasValue && $resetUrl && $variant === 'admin')
         <a href="{{ $resetUrl }}"
-           class="px-5 py-2.5 bg-white border border-gray-200 text-gray-600 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors whitespace-nowrap">
+           class="btn-ghost whitespace-nowrap">
             Reset
         </a>
     @endif
