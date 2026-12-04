@@ -80,13 +80,13 @@
                     <form action="{{ route('admin.stock.update', $product) }}" method="POST" class="flex items-center gap-2">
                         @csrf @method('PATCH')
                         <div class="flex items-center border-2 border-gray-200 rounded-xl overflow-hidden bg-white focus-within:border-navy transition-colors">
-                            <button type="button" onclick="let i=this.nextElementSibling; i.value=Math.max(0,+i.value-1)"
-                                    class="px-3 py-2.5 text-gray-400 hover:bg-gray-100 hover:text-navy transition-colors font-bold text-lg leading-none select-none">−</button>
+                            <button aria-label="Kurangi jumlah" type="button" onclick="let i=this.nextElementSibling; i.value=Math.max(0,+i.value-1)"
+                                    class="px-3 py-2.5 text-gray-400 hover:bg-gray-100 hover:text-navy transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                             <input type="number" name="stock" value="{{ $product->stock }}" min="0"
                                    class="w-16 border-0 text-center text-sm font-semibold bg-transparent focus:ring-0"
                                    style="appearance:textfield;-moz-appearance:textfield;">
-                            <button type="button" onclick="let i=this.previousElementSibling; i.value=+i.value+1"
-                                    class="px-3 py-2.5 text-gray-400 hover:bg-gray-100 hover:text-navy transition-colors font-bold text-lg leading-none select-none">+</button>
+                            <button aria-label="Tambah jumlah" type="button" onclick="let i=this.previousElementSibling; i.value=+i.value+1"
+                                    class="px-3 py-2.5 text-gray-400 hover:bg-gray-100 hover:text-navy transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                         </div>
                         <button type="submit"
                                 class="btn-xs btn-xs-solid whitespace-nowrap">

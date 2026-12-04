@@ -52,7 +52,7 @@
             </div>
             
             @if($product->stock > 0)
-                <x-add-to-cart :product="$product" aria-label="Tambah {{ $product->name }} ke keranjang" button-class="w-9 h-9 shrink-0 bg-navy text-white rounded-full flex items-center justify-center text-xl leading-none hover:brightness-90 transition-colors">+</x-add-to-cart>
+                <x-add-to-cart :product="$product" aria-label="Tambah {{ $product->name }} ke keranjang" button-class="w-9 h-9 shrink-0 bg-navy text-white rounded-full flex items-center justify-center hover:brightness-90 transition-colors"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></x-add-to-cart>
             @endif
         </div>
     </div>

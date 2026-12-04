@@ -217,12 +217,12 @@
                                             <div class="flex items-center border border-zinc-200 rounded-full overflow-hidden bg-white shadow-sm">
                                                 <form action="{{ route('cart.decrement', $item->id) }}" method="POST">
                                                     @csrf
-                                                    <button type="submit" class="w-7 h-7 flex items-center justify-center text-zinc-500 hover:bg-zinc-50 hover:text-red-500 font-semibold text-sm transition-colors">−</button>
+                                                    <button aria-label="Kurangi jumlah" type="submit" class="w-7 h-7 flex items-center justify-center text-zinc-500 hover:bg-zinc-50 hover:text-red-500 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                                                 </form>
                                                 <span class="w-8 h-7 flex items-center justify-center font-bold text-xs border-x border-zinc-200 text-zinc-800">{{ $item->quantity }}</span>
                                                 <form action="{{ route('cart.increment', $item->id) }}" method="POST">
                                                     @csrf
-                                                    <button type="submit" class="w-7 h-7 flex items-center justify-center text-zinc-500 hover:bg-zinc-50 hover:text-green-600 font-semibold text-sm transition-colors">+</button>
+                                                    <button aria-label="Tambah jumlah" type="submit" class="w-7 h-7 flex items-center justify-center text-zinc-500 hover:bg-zinc-50 hover:text-green-600 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                                                 </form>
                                             </div>
                                             <p class="text-xs font-bold text-zinc-900">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</p>
