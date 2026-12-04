@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Services\RegistrationGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +19,10 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        $token = RegistrationGuard::formToken();
+        $this->travel(10)->seconds();
         $response = $this->post('/register', [
+            'form_token' => $token,
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
@@ -26,6 +30,6 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('verification.notice', absolute: false));
     }
 }

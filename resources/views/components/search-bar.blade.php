@@ -9,6 +9,7 @@
 
 @php
     $val      = $value ?? request('search', '');
+    $val      = is_string($val) ? $val : '';
     $hasValue = $val !== '' && $val !== null;
 
     $inputClass = $variant === 'frontend'

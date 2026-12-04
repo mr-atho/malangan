@@ -39,7 +39,7 @@
                     @csrf @method('PATCH')
                     <button type="submit"
                             class="text-sm px-5 py-2 rounded-full font-semibold transition-colors {{ $user->role === 'admin' ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200' : 'bg-navy/10 text-navy hover:bg-navy/20 border border-navy/20' }}"
-                            onclick="return confirm('Ubah role {{ $user->name }}?')">
+                            data-name="{{ $user->name }}" onclick="return confirm('Ubah role ' + this.dataset.name + '?')">
                         {{ $user->role === 'admin' ? '↓ Jadikan Customer' : '↑ Jadikan Admin' }}
                     </button>
                 </form>
@@ -102,7 +102,7 @@
             <h3 class="font-semibold text-red-600 mb-1 text-sm">Hapus Pengguna</h3>
             <p class="text-xs text-gray-500 mb-4">Pengguna ini belum memiliki pesanan dan bisa dihapus. Tindakan ini tidak bisa dibatalkan.</p>
             <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                  onsubmit="return confirm('Hapus pengguna {{ $user->name }}? Tindakan ini permanen.')">
+                  data-name="{{ $user->name }}" onsubmit="return confirm('Hapus pengguna ' + this.dataset.name + '? Tindakan ini permanen.')">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn-danger">
                     Hapus Pengguna

@@ -53,7 +53,7 @@
                     Edit
                 </a>
                 <form action="{{ route('admin.pages.destroy', $page) }}" method="POST"
-                      onsubmit="return confirm('Hapus halaman \"{{ $page->title }}\"? Tindakan ini tidak bisa dibatalkan.')">
+                      data-title="{{ $page->title }}" onsubmit="return confirm('Hapus halaman ' + this.dataset.title + '? Tindakan ini tidak bisa dibatalkan.')">
                     @csrf @method('DELETE')
                     <button class="btn-xs btn-xs-danger">
                         Hapus

@@ -68,6 +68,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::patch('stok/{product}', [Admin\StockController::class, 'update'])->name('stock.update');
 
     Route::get('users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::post('users/bulk', [Admin\UserController::class, 'bulk'])->name('users.bulk');
     Route::get('users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
     Route::get('users/{user}/edit', [Admin\UserController::class, 'edit'])->name('users.edit');
     Route::patch('users/{user}', [Admin\UserController::class, 'update'])->name('users.update');

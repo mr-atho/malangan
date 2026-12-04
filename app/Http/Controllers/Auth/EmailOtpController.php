@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class EmailOtpController extends Controller
@@ -19,7 +20,7 @@ class EmailOtpController extends Controller
 
     public function verify(Request $request): RedirectResponse
     {
-        $request->validate(['otp' => 'required|string|size:6']);
+        $request->validate(['otp' => 'required|digits:6']);
 
         $user = $request->user();
 
@@ -27,10 +28,20 @@ class EmailOtpController extends Controller
             return redirect()->intended(route('home'));
         }
 
+        $key = 'otp-verify:' . $user->id;
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
+
+            return back()->withErrors(['otp' => "Terlalu banyak percobaan. Coba lagi dalam {$minutes} menit."]);
+        }
+
         if (! $user->isOtpValid($request->otp)) {
+            RateLimiter::hit($key, 600);
+
             return back()->withErrors(['otp' => 'Kode OTP tidak valid atau sudah kedaluwarsa.']);
         }
 
+        RateLimiter::clear($key);
         $user->markEmailAsVerifiedAndClearOtp();
 
         return redirect()->route('home')->with('success', 'Email berhasil diverifikasi! Selamat datang di malangan.com.');
@@ -45,7 +56,7 @@ class EmailOtpController extends Controller
         }
 
         // Throttle: 1 menit per resend
-        if ($user->otp_expires_at && $user->otp_expires_at->diffInSeconds(now()) < 540) {
+        if ($user->otp_expires_at && $user->otp_expires_at->isAfter(now()->addMinutes(9))) {
             return back()->withErrors(['otp' => 'Tunggu sebentar sebelum meminta kode baru.']);
         }
 

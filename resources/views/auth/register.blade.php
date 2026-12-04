@@ -15,6 +15,12 @@
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
+        <input type="hidden" name="form_token" value="{{ \App\Services\RegistrationGuard::formToken() }}">
+        {{-- Jebakan bot: tidak terlihat oleh pengguna --}}
+        <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        @error('register')<p class="bg-red-50 text-red-700 rounded-2xl px-4 py-3 text-sm font-semibold" role="alert">{{ $message }}</p>@enderror
 
         <div>
             <label class="field-label">Nama Lengkap</label>
@@ -43,6 +49,10 @@
                    class="input-auth {{ $errors->has('password_confirmation') ? 'is-error' : '' }}">
         </div>
 
+        @if(\App\Services\RegistrationGuard::turnstileEnabled())
+            <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="id"></div>
+        @endif
+
         <button type="submit" class="btn-auth !mt-6">Daftar Sekarang</button>
     </form>
 
@@ -52,3 +62,9 @@
     </p>
 </div>
 @endsection
+
+@if(\App\Services\RegistrationGuard::turnstileEnabled())
+@push('scripts')
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+@endpush
+@endif

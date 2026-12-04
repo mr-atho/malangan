@@ -8,25 +8,76 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+    private const PER_PAGE = [20, 50, 100];
+
     public function index(Request $request)
     {
-        $query = User::withCount('orders')
-            ->withSum('orders', 'total');
+        $perPage = (int) $request->query('per_page');
+        $perPage = in_array($perPage, self::PER_PAGE, true) ? $perPage : 20;
 
-        if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('email', 'like', '%' . $request->search . '%');
-            });
+        $users = $this->filtered($request)->withCount('orders')->withSum('orders', 'total')
+            ->latest()->orderByDesc('id')->paginate($perPage)->withQueryString();
+
+        return view('admin.users.index', [
+            'users' => $users,
+            'perPage' => $perPage,
+            'perPageOptions' => self::PER_PAGE,
+            'deletableCount' => $this->filtered($request)->deletableInBulk()->whereKeyNot(auth()->id())->count(),
+        ]);
+    }
+
+    public function bulk(Request $request)
+    {
+        $data = $request->validate([
+            'action' => 'required|in:delete,delete_matching,verify,make_customer,make_admin',
+            'ids' => 'required_unless:action,delete_matching|array|max:100',
+            'ids.*' => 'integer',
+            'confirm_count' => 'required_if:action,delete_matching|integer',
+        ], ['ids.required_unless' => 'Pilih minimal satu pengguna.']);
+
+        if ($data['action'] === 'delete_matching') {
+            $query = $this->filtered($request)->deletableInBulk()->whereKeyNot(auth()->id());
+            // Jumlah berubah sejak halaman dibuka: minta admin memeriksa ulang.
+            if ($query->count() !== (int) $data['confirm_count']) {
+                return back()->with('error', 'Jumlah pengguna berubah. Periksa daftar lalu ulangi.');
+            }
+
+            return back()->with('success', User::bulkDelete($query) . ' pengguna dihapus.');
         }
 
-        if ($request->filled('role')) {
-            $query->where('role', $request->role);
+        $selected = User::whereIn('id', $data['ids'])->whereKeyNot(auth()->id());
+
+        if ($data['action'] === 'delete') {
+            $done = User::bulkDelete((clone $selected)->deletableInBulk());
+            $verb = 'dihapus';
+        } else {
+            $done = match ($data['action']) {
+                'verify' => (clone $selected)->whereNull('email_verified_at')
+                    ->update(['email_verified_at' => now(), 'otp_code' => null, 'otp_expires_at' => null]),
+                'make_customer' => (clone $selected)->where('role', '!=', 'customer')->update(['role' => 'customer']),
+                'make_admin' => (clone $selected)->where('role', '!=', 'admin')->whereNotNull('email_verified_at')->update(['role' => 'admin']),
+            };
+            $verb = 'diperbarui';
         }
 
-        $users = $query->latest()->paginate(20)->withQueryString();
+        $skipped = count(array_unique($data['ids'])) - $done;
 
-        return view('admin.users.index', compact('users'));
+        return back()->with($done ? 'success' : 'error', "{$done} pengguna {$verb}." . ($skipped ? " {$skipped} dilewati." : ''));
+    }
+
+    private function filtered(Request $request)
+    {
+        $text = fn (string $key) => is_string($request->input($key)) ? trim($request->input($key)) : '';
+
+        return User::query()
+            ->when($text('search') !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->where('name', 'like', '%' . $text('search') . '%')
+                ->orWhere('email', 'like', '%' . $text('search') . '%')))
+            ->when(in_array($text('role'), ['admin', 'customer'], true), fn ($q) => $q->where('role', $text('role')))
+            ->when($text('verified') === '1', fn ($q) => $q->whereNotNull('email_verified_at'))
+            ->when($text('verified') === '0', fn ($q) => $q->whereNull('email_verified_at'))
+            ->when($text('orders') === '1', fn ($q) => $q->whereHas('orders'))
+            ->when($text('orders') === '0', fn ($q) => $q->whereDoesntHave('orders'));
     }
 
     public function show(User $user)
@@ -90,7 +141,7 @@ class UserController extends Controller
             return back()->with('error', 'Tidak bisa mengubah role akun sendiri.');
         }
 
-        $user->update(['role' => $user->role === 'admin' ? 'customer' : 'admin']);
+        $user->forceFill(['role' => $user->role === 'admin' ? 'customer' : 'admin'])->save();
 
         return back()->with('success', 'Role pengguna diperbarui.');
     }

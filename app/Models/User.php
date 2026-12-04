@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -65,6 +66,29 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->otp_expires_at    = null;
         $this->saveQuietly();
         $this->notify(new WelcomeNotification());
+    }
+
+    /** Hanya pelanggan tanpa pesanan dan ulasan yang boleh dihapus massal. */
+    public function scopeDeletableInBulk($query)
+    {
+        return $query->where('role', 'customer')->whereDoesntHave('orders')->whereDoesntHave('reviews');
+    }
+
+    /** Hapus semua pengguna pada query beserta notifikasi dan sesinya; keranjang ikut lewat foreign key. */
+    public static function bulkDelete($query): int
+    {
+        $deleted = 0;
+        (clone $query)->select('users.id')->pluck('id')->chunk(500)->each(function ($ids) use (&$deleted) {
+            DB::transaction(function () use ($ids, &$deleted) {
+                // Syarat diperiksa lagi saat menghapus, jaga-jaga ada pesanan yang baru masuk.
+                $ids = self::deletableInBulk()->whereIn('id', $ids)->lockForUpdate()->pluck('id');
+                DB::table('notifications')->where('notifiable_type', (new self)->getMorphClass())->whereIn('notifiable_id', $ids)->delete();
+                DB::table('sessions')->whereIn('user_id', $ids)->delete();
+                $deleted += self::whereIn('id', $ids)->delete();
+            });
+        });
+
+        return $deleted;
     }
 
     public function orders()

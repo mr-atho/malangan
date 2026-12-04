@@ -137,6 +137,10 @@
             </div>
         @endif
 
+        @if(session('error'))
+            <div role="alert" class="mx-6 mt-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{{ session('error') }}</div>
+        @endif
+
         <main class="flex-1 overflow-y-auto p-6">
             @yield('admin-content')
         </main>

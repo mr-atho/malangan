@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\DeliverableEmail;
+use App\Services\RegistrationGuard;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,13 +30,18 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, RegistrationGuard $guard): RedirectResponse
     {
+        $guard->checkBot($request);
+        $guard->checkLimit($request);
+
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'name' => ['required', 'string', 'max:100', 'not_regex:#https?:|www\.|://|[<>]#i'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class, new DeliverableEmail],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        ], ['name.not_regex' => 'Nama tidak boleh berisi tautan atau simbol < >.']);
+
+        $guard->checkTurnstile($request);
 
         $user = User::create([
             'name' => $request->name,
@@ -42,6 +49,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        $guard->recordSuccess($request);
         event(new Registered($user)); // memicu sendEmailVerificationNotification() → kirim OTP
 
         Auth::login($user);
