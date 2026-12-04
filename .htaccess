@@ -2,8 +2,9 @@
     RewriteEngine On
 
     # Satu alamat resmi: www dialihkan ke non-www
-    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    # (kondisi host harus terakhir karena %1 diambil dari kondisi terakhir)
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
     RewriteRule ^(.*)$ https://%1%{REQUEST_URI} [L,R=301]
 
     RewriteRule ^(.*)$ public/$1 [L]
