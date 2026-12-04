@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    @include('layouts.partials.icons')
     <title>@yield('title', 'Autentikasi') – malangan.com</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('layouts.partials.theme')

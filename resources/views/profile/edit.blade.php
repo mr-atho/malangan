@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Profil Saya')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
 <x-account-layout title="Profil Saya">

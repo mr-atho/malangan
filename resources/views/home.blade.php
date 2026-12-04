@@ -1,6 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda')
+@section('seo_title', 'Oleh-oleh Khas Malang Asli dari Pengrajin Lokal | malangan.com')
+@section('canonical', route('home'))
+
+@push('head')
+<x-json-ld :data="['@graph' => [
+    ['@type' => 'Organization', '@id' => route('home') . '#toko', 'name' => 'malangan.com', 'url' => route('home'), 'logo' => asset('images/apple-touch-icon.png'), 'email' => 'info@malangan.com', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Malang', 'addressRegion' => 'Jawa Timur', 'addressCountry' => 'ID']],
+    ['@type' => 'WebSite', 'name' => 'malangan.com', 'url' => route('home'), 'inLanguage' => 'id', 'publisher' => ['@id' => route('home') . '#toko']],
+]]" />
+@endpush
 
 @section('content')
 

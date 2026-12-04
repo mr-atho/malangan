@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
-@section('title', $currentCategory ? $currentCategory->name : 'Semua Produk')
+@section('title', $seo['title'])
+@section('description', $seo['description'])
+@section('canonical', $seo['canonical'])
+@section('robots', $seo['robots'])
 
 @section('content')
 

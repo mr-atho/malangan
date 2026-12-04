@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', $page->title)
-@section('description', $page->meta_description ?? '')
+@section('description', Str::limit(Str::squish(strip_tags($page->meta_description ?: $page->content)), 155))
+@section('canonical', route('pages.show', $page->slug))
 
 @section('content')
 

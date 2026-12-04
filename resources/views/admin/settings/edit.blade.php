@@ -21,6 +21,13 @@
             </div>
         </div>
     </x-card>
+    <x-card>
+        <h2 class="h-card text-navy mb-1">Google Search Console</h2>
+        <p class="text-sm text-gray-500 mb-4">Tempel isi <code>content</code> dari metode verifikasi "Tag HTML".</p>
+        <label class="field-label" for="google_verification">Kode verifikasi</label>
+        <input id="google_verification" name="google_verification" maxlength="100" class="field" value="{{ old('google_verification', $googleVerification) }}">
+        @error('google_verification')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
+    </x-card>
     <x-button>Simpan Pengaturan</x-button>
 </form>
 @endsection

@@ -1,10 +1,10 @@
 <div class="bg-white rounded-3xl overflow-hidden border border-zinc-100 card-product group relative flex flex-col h-full">
     <a href="{{ route('products.show', $product->slug) }}" class="block overflow-hidden relative aspect-square bg-zinc-50">
         @if($product->has_photo)
-            <img src="{{ $product->display_image }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out select-none">
+            <img src="{{ $product->display_image }}" alt="{{ $product->name }}" @if(($loop->index ?? 9) > 3) loading="lazy" @endif decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out select-none">
         @else
             <div class="w-full h-full flex items-center justify-center select-none" style="background:{{ $product->tile_color }}">
-                <img src="{{ $product->display_image }}" alt="{{ $product->name }}" class="w-3/5 h-3/5 object-contain drop-shadow-lg group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500">
+                <img src="{{ $product->display_image }}" alt="{{ $product->name }}" @if(($loop->index ?? 9) > 3) loading="lazy" @endif decoding="async" class="w-3/5 h-3/5 object-contain drop-shadow-lg group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500">
             </div>
         @endif
         

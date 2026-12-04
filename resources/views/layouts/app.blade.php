@@ -13,8 +13,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'malangan.com') - Oleh-oleh Khas Malang</title>
-    <meta name="description" content="@yield('description', 'Toko online oleh-oleh dan produk asli khas Malang.')">
+    @include('layouts.partials.seo')
+    @include('layouts.partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('layouts.partials.theme')
     <style>
@@ -27,6 +27,7 @@
         #flash-msg { animation: slideInDown 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         @keyframes slideInDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
     </style>
+    @stack('head')
 </head>
 <body class="bg-cream text-[var(--ink)] antialiased" x-data="{ mobileOpen: false, searchOpen: false, cartOpen: {{ session('success') && str_contains(session('success'), 'berhasil ditambahkan') ? 'true' : 'false' }} }">
 

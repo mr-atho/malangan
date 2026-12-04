@@ -18,6 +18,11 @@ class UserController extends Controller
         $users = $this->filtered($request)->withCount('orders')->withSum('orders', 'total')
             ->latest()->orderByDesc('id')->paginate($perPage)->withQueryString();
 
+        // Halaman terakhir bisa hilang setelah hapus massal.
+        if ($users->isEmpty() && $users->currentPage() > 1) {
+            return redirect($users->url($users->lastPage()));
+        }
+
         return view('admin.users.index', [
             'users' => $users,
             'perPage' => $perPage,
@@ -28,12 +33,17 @@ class UserController extends Controller
 
     public function bulk(Request $request)
     {
+        // Form mengirim id sebagai teks dipisah koma agar tidak kena batas max_input_vars.
+        if (is_string($request->input('ids'))) {
+            $request->merge(['ids' => array_values(array_filter(explode(',', $request->input('ids')), fn ($id) => $id !== ''))]);
+        }
+
         $data = $request->validate([
             'action' => 'required|in:delete,delete_matching,verify,make_customer,make_admin',
-            'ids' => 'required_unless:action,delete_matching|array|max:100',
+            'ids' => 'required_unless:action,delete_matching|array|max:1000',
             'ids.*' => 'integer',
             'confirm_count' => 'required_if:action,delete_matching|integer',
-        ], ['ids.required_unless' => 'Pilih minimal satu pengguna.']);
+        ], ['ids.required_unless' => 'Pilih minimal satu pengguna.', 'ids.max' => 'Maksimal 1.000 pengguna sekali proses.']);
 
         if ($data['action'] === 'delete_matching') {
             $query = $this->filtered($request)->deletableInBulk()->whereKeyNot(auth()->id());
@@ -42,7 +52,7 @@ class UserController extends Controller
                 return back()->with('error', 'Jumlah pengguna berubah. Periksa daftar lalu ulangi.');
             }
 
-            return back()->with('success', User::bulkDelete($query) . ' pengguna dihapus.');
+            return back()->with('success', User::bulkDelete($query) . ' pengguna dihapus.')->with('bulk_done', true);
         }
 
         $selected = User::whereIn('id', $data['ids'])->whereKeyNot(auth()->id());
@@ -62,7 +72,7 @@ class UserController extends Controller
 
         $skipped = count(array_unique($data['ids'])) - $done;
 
-        return back()->with($done ? 'success' : 'error', "{$done} pengguna {$verb}." . ($skipped ? " {$skipped} dilewati." : ''));
+        return back()->with($done ? 'success' : 'error', "{$done} pengguna {$verb}." . ($skipped ? " {$skipped} dilewati." : ''))->with('bulk_done', $done > 0);
     }
 
     private function filtered(Request $request)

@@ -1,7 +1,40 @@
 @extends('layouts.app')
 
 @section('title', $product->name)
-@section('description', $product->short_description ?? substr(strip_tags($product->description), 0, 160))
+@section('description', Str::limit(Str::squish(strip_tags($product->short_description ?: $product->description)), 155))
+@section('canonical', route('products.show', $product->slug))
+@section('og_type', 'product')
+@if($product->has_photo)
+@section('og_image', $product->display_image)
+@endif
+
+@push('head')
+@php
+    $schema = array_filter([
+        '@type' => 'Product',
+        'name' => $product->name,
+        'description' => Str::limit(Str::squish(strip_tags($product->description)), 500),
+        'sku' => $product->sku ?: 'MLG-' . $product->id,
+        'category' => $product->category->name,
+        'image' => $product->images->reject(fn ($i) => \App\Models\Product::isPlaceholderPhoto($i->image))->toBase()->map->url
+            ->when($product->has_photo, fn ($c) => $c->prepend($product->display_image))->unique()->values()->all(),
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => route('products.show', $product->slug),
+            'priceCurrency' => 'IDR',
+            'price' => (int) $product->price,
+            'availability' => 'https://schema.org/' . ($product->stock > 0 ? 'InStock' : 'OutOfStock'),
+            'itemCondition' => 'https://schema.org/NewCondition',
+        ],
+        'aggregateRating' => $product->reviews->isNotEmpty() ? [
+            '@type' => 'AggregateRating',
+            'ratingValue' => round($product->reviews->avg('rating'), 1),
+            'reviewCount' => $product->reviews->count(),
+        ] : null,
+    ]);
+@endphp
+<x-json-ld :data="$schema" />
+@endpush
 
 @section('content')
 

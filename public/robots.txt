@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /checkout
+Disallow: /keranjang
+Disallow: /pesanan
+Disallow: /profile
+
+Sitemap: https://malangan.com/sitemap.xml

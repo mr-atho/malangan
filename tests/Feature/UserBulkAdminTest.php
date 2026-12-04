@@ -72,12 +72,23 @@ class UserBulkAdminTest extends TestCase
     {
         $spam = collect(range(1, 25))->map(fn () => $this->user(['email_verified_at' => null]));
         $good = $this->user();
-        $this->get(route('admin.users.index', ['verified' => 0, 'orders' => 0, 'per_page' => 50]))->assertOk()->assertSee('Hapus semua hasil filter (25)')->assertDontSee($good->email);
+        $this->get(route('admin.users.index', ['verified' => 0, 'orders' => 0, 'per_page' => 50]))->assertOk()->assertSee('Pilih')->assertDontSee($good->email);
         $this->bulk('delete_matching', [], ['verified' => '0', 'confirm_count' => 24])->assertSessionHas('error');
         $this->assertSame(27, User::count());
         $this->bulk('delete_matching', [], ['verified' => '0', 'confirm_count' => 25])->assertSessionHas('success', '25 pengguna dihapus.');
         $this->assertModelExists($good);
         $this->assertSame(2, User::count());
+    }
+
+    public function test_csv_ids_and_vanished_last_page(): void
+    {
+        $users = collect(range(1, 25))->map(fn () => $this->user());
+        $this->from('/admin/users?page=2')->post(route('admin.users.bulk'), ['action' => 'delete', 'ids' => $users->pluck('id')->join(',')])
+            ->assertRedirect('/admin/users?page=2')->assertSessionHas('success', '25 pengguna dihapus.')->assertSessionHas('bulk_done', true);
+        $this->get('/admin/users?page=2')->assertRedirect();
+        $this->followingRedirects()->get('/admin/users?page=2')->assertOk()->assertSee('Bos');
+        $this->post(route('admin.users.bulk'), ['action' => 'delete', 'ids' => 'a,b'])->assertSessionHasErrors('ids.0');
+        $this->post(route('admin.users.bulk'), ['action' => 'delete', 'ids' => ''])->assertSessionHasErrors('ids');
     }
 
     public function test_validation_and_access(): void

@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Detail Pesanan ' . $order->order_number)
+@section('robots', 'noindex,nofollow')
 
 @section('content')
 <x-account-layout title="Detail Pesanan" :back="route('orders.index')">

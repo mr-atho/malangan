@@ -35,8 +35,8 @@
          @visibilitychange.document="play()">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 lg:min-h-[620px] grid md:grid-cols-2 gap-8">
         <div class="pt-10 lg:pt-16 relative z-10">
-            <p class="text-lg sm:text-2xl tracking-wide uppercase">Setiap karya punya cerita.</p>
-            <h1 class="font-display font-black uppercase leading-none mt-2 text-4xl sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl">Mana <span class="text-navy">ceritamu</span>?</h1>
+            <h1><span class="block text-lg sm:text-2xl tracking-wide uppercase">Oleh-oleh khas Malang, setiap karya punya cerita.</span>
+            <span class="block font-display font-black uppercase leading-none mt-2 text-4xl sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl">Mana <span class="text-navy">ceritamu</span>?</span></h1>
 
             <div class="grid mt-8 lg:mt-12">
                 @foreach($heroItems as $i => $hero)
@@ -89,7 +89,7 @@
             <div class="absolute left-0 lg:-left-6 top-1/2 -translate-y-1/2 w-48 min-[380px]:w-56 sm:w-80 md:w-56 lg:w-80 xl:w-[370px] z-10 grid items-center">
                 @foreach($heroItems as $i => $hero)
                 <a href="{{ $hero['url'] }}" class="hero-layer hero-image {{ $i ? 'is-next' : 'is-on' }}" :class="{ 'is-on': state({{ $i }}) === 'is-on', 'is-out': state({{ $i }}) === 'is-out', 'is-next': state({{ $i }}) === 'is-next' }">
-                    <img src="{{ $hero['img'] }}" alt="{{ $hero['name'] }}" class="w-full {{ $hero['photo'] ? 'cutout-photo' : 'cutout' }}">
+                    <img src="{{ $hero['img'] }}" alt="{{ $hero['name'] }}" {!! $i ? 'loading="lazy"' : 'fetchpriority="high"' !!} class="w-full {{ $hero['photo'] ? 'cutout-photo' : 'cutout' }}">
                 </a>
                 @endforeach
             </div>
