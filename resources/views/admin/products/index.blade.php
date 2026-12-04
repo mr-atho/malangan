@@ -1,53 +1,42 @@
 @extends('admin.layout')
-@section('title', 'Manajemen Produk')
+@section('title', 'Produk')
+
+@section('subtitle', number_format($products->total(), 0, ',', '.') . ' produk' . ($filters ? ' sesuai filter' : ''))
+@section('actions')<a href="{{ route('admin.products.create') }}" class="btn-primary whitespace-nowrap"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Tambah Produk</a>@endsection
 
 @section('admin-content')
-<div class="flex items-center justify-between gap-4 mb-6">
-    <div>
-        <h2 class="h-card font-display text-navy">Manajemen Produk</h2>
-        <p class="text-sm text-gray-500 mt-0.5">{{ $products->total() }} produk</p>
-    </div>
-    <a href="{{ route('admin.products.create') }}" class="btn-primary whitespace-nowrap">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-        Tambah Produk
-    </a>
-</div>
+@php $rows = $products->map(fn ($p) => ['id' => $p->id, 'name' => $p->name])->values(); @endphp
 
-<div class="mb-6">
-    <x-search-bar action="{{ route('admin.products.index') }}"
-                  placeholder="Cari nama produk..."
-                  :reset-url="request('search') ? route('admin.products.index') : null" />
-</div>
+@if($errors->any())<p role="alert" class="bg-red-50 text-red-700 rounded-2xl px-4 py-3 text-sm font-semibold mb-4">{{ $errors->first() }}</p>@endif
 
-@if(request('search'))
-<div class="flex items-center gap-2 mb-4">
-    <span class="text-sm text-gray-500">Hasil pencarian:</span>
-    <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 bg-navy/10 text-navy rounded-full">
-        "{{ request('search') }}"
-        <a href="{{ route('admin.products.index') }}" class="hover:text-red-500 transition-colors">
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-        </a>
-    </span>
-</div>
-@endif
-
-<x-card :flush="true">
-    <div class="overflow-x-auto">
+<x-admin.bulk-select scope="products" noun="produk" :action="route('admin.products.bulk')" :rows="$rows" :filters="$filters"
+    :matching-count="$matchingCount" :can-match-all="$filters && $products->hasPages()"
+    delete-note="Tindakan ini permanen. Riwayat pesanan tetap menyimpan nama dan harga produk."
+    :actions="[
+        'activate' => ['label' => 'Aktifkan', 'note' => 'Produk akan tampil di toko.'],
+        'deactivate' => ['label' => 'Nonaktifkan', 'note' => 'Produk disembunyikan dari toko dan dikeluarkan dari hero.'],
+    ]">
+<x-admin.list-card>
+    <x-slot:toolbar>
+        <x-admin.filter-bar route="admin.products.index" :filters="$filters" :options="$filterOptions" :per-page="$perPage" placeholder="Cari nama produk" />
+    </x-slot:toolbar>
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-100">
             <tr>
-                <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Produk</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Kategori</th>
-                <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Harga</th>
-                <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Stok</th>
+                <x-admin.select-all />
+                <x-admin.sort-th column="name" label="Produk" :sort="$sort" :dir="$dir" class="px-2 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider" />
+                <x-admin.sort-th column="category" label="Kategori" :sort="$sort" :dir="$dir" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell" />
+                <x-admin.sort-th column="price" label="Harga" :sort="$sort" :dir="$dir" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider" />
+                <x-admin.sort-th column="stock" label="Stok" align="center" :sort="$sort" :dir="$dir" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider" />
                 <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Status</th>
                 <th class="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-50">
             @forelse($products as $product)
-            <tr class="hover:bg-gray-50/50">
-                <td class="px-5 py-3.5">
+            <tr :class="has({{ $product->id }}) ? 'bg-[var(--surface)]' : 'hover:bg-gray-50'">
+                <x-admin.select-row :id="$product->id" :name="$product->name" />
+                <td class="px-2 py-3.5">
                     <div class="flex items-center gap-3">
                         <x-product-image class="w-10 h-10"
                             :product="$product"
@@ -70,21 +59,23 @@
                 </td>
                 <td class="px-5 py-3.5 text-right">
                     <div class="flex items-center justify-end gap-2">
-                        <a href="{{ route('admin.products.edit', $product) }}" class="btn-xs">Edit</a>
-                        <a href="{{ route('admin.products.copy', $product) }}" class="btn-xs" title="Salin {{ $product->name }}">Salin</a>
-                        <form action="{{ route('admin.products.destroy', $product) }}" method="POST" onsubmit="return confirm('Hapus produk ini?')">
-                            @csrf @method('DELETE')
-                            <button class="btn-xs btn-xs-danger">Hapus</button>
-                        </form>
+                        <x-admin.action icon="edit" label="Edit" :href="route('admin.products.edit', $product)" />
+                        <x-admin.action icon="copy" label="Salin" :href="route('admin.products.copy', $product)" />
+                        <x-admin.action icon="delete" label="Hapus" danger method="DELETE" :action="route('admin.products.destroy', $product)" :confirm="'Produk ' . $product->name . ' akan dihapus.'" confirm-title="Hapus produk?" />
                     </div>
                 </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center py-12 text-gray-400">Belum ada produk</td></tr>
+            <tr><td colspan="7" class="text-center py-12 text-gray-500">{{ $filters ? 'Tidak ada produk yang cocok' : 'Belum ada produk' }}@if($filters)<br><a href="{{ route('admin.products.index') }}" class="btn-ghost mt-4">Reset filter</a>@endif</td></tr>
             @endforelse
         </tbody>
     </table>
-    </div>
-    <div class="px-5 py-4 border-t border-gray-100">{{ $products->links() }}</div>
-</x-card>
+    <x-slot:footer>
+        @if($products->total() > 0)
+            {{ $products->links() }}
+            <x-admin.per-page route="admin.products.index" :filters="$filters" :per-page="$perPage" />
+        @endif
+    </x-slot:footer>
+</x-admin.list-card>
+</x-admin.bulk-select>
 @endsection

@@ -1,0 +1,1 @@
+<th class="w-12 p-0"><label class="flex items-center justify-center w-12 h-12 cursor-pointer"><input type="checkbox" x-effect="$el.checked = allOnPage; $el.indeterminate = someOnPage" @change="togglePage()" aria-label="Pilih semua di halaman ini" class="w-[18px] h-[18px] rounded"></label></th>

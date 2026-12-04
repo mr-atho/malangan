@@ -1,14 +1,14 @@
 @extends('admin.layout')
 @section('title', 'Detail Pengguna')
 
+@section('back', route('admin.users.index'))
+@section('back_label', 'daftar pengguna')
+@section('actions')<a href="{{ route('admin.users.edit', $user) }}" class="btn-primary">Edit Pengguna</a>@endsection
+
 @section('admin-content')
 <div class="max-w-3xl">
-    <div class="flex items-center justify-between mb-6">
-        <a href="{{ route('admin.users.index') }}" class="text-sm text-gray-500 hover:text-navy inline-flex items-center gap-1">← Kembali ke pengguna</a>
-        <a href="{{ route('admin.users.edit', $user) }}" class="btn-primary">Edit Pengguna</a>
-    </div>
 
-    <div class="space-y-5 mt-4">
+    <div class="space-y-5">
 
         {{-- Profile Card --}}
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
@@ -35,11 +35,13 @@
                     </div>
                 </div>
                 @if($user->id !== auth()->id())
-                <form method="POST" action="{{ route('admin.users.toggle-role', $user) }}">
+                <form method="POST" action="{{ route('admin.users.toggle-role', $user) }}" data-confirm-tone="primary" data-confirm-title="Ubah role?"
+                      data-confirm="{{ $user->role === 'admin' ? $user->name . ' tidak lagi bisa membuka panel admin.' : $user->name . ' akan mendapat akses penuh ke panel admin.' }}"
+                      data-confirm-button="{{ $user->role === 'admin' ? 'Jadikan Customer' : 'Jadikan Admin' }}">
                     @csrf @method('PATCH')
                     <button type="submit"
                             class="text-sm px-5 py-2 rounded-full font-semibold transition-colors {{ $user->role === 'admin' ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200' : 'bg-navy/10 text-navy hover:bg-navy/20 border border-navy/20' }}"
-                            data-name="{{ $user->name }}" onclick="return confirm('Ubah role ' + this.dataset.name + '?')">
+                            >
                         {{ $user->role === 'admin' ? '↓ Jadikan Customer' : '↑ Jadikan Admin' }}
                     </button>
                 </form>
@@ -102,7 +104,7 @@
             <h3 class="font-semibold text-red-600 mb-1 text-sm">Hapus Pengguna</h3>
             <p class="text-xs text-gray-500 mb-4">Pengguna ini belum memiliki pesanan dan bisa dihapus. Tindakan ini tidak bisa dibatalkan.</p>
             <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                  data-name="{{ $user->name }}" onsubmit="return confirm('Hapus pengguna ' + this.dataset.name + '? Tindakan ini permanen.')">
+                  data-confirm="Akun {{ $user->name }} akan dihapus permanen." data-confirm-title="Hapus pengguna?">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn-danger">
                     Hapus Pengguna

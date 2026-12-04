@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', 'Manajemen Banner')
+@section('title', 'Banner')
 
 @section('admin-content')
 <div class="grid lg:grid-cols-2 gap-6">
@@ -25,11 +25,8 @@
                     <span class="text-xs text-gray-500 ml-1">Urutan {{ $banner->sort_order }}</span>
                 </div>
                 <div class="flex gap-2 flex-shrink-0">
-                    <a href="{{ route('admin.banners.edit', $banner) }}" class="btn-xs">Edit</a>
-                    <form action="{{ route('admin.banners.destroy', $banner) }}" method="POST" onsubmit="return confirm('Hapus banner?')">
-                        @csrf @method('DELETE')
-                        <button class="btn-xs btn-xs-danger">Hapus</button>
-                    </form>
+                    <x-admin.action icon="edit" label="Edit" :href="route('admin.banners.edit', $banner)" />
+                    <x-admin.action icon="delete" label="Hapus" danger method="DELETE" :action="route('admin.banners.destroy', $banner)" :confirm="'Banner ' . $banner->title . ' akan dihapus.'" confirm-title="Hapus banner?" />
                 </div>
             </div>
             @empty

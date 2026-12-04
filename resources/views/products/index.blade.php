@@ -25,7 +25,7 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3 self-start md:self-auto">
+        <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
             {{-- Filter button trigger --}}
             <button @click="filterOpen = true"
                     class="btn-ghost">
@@ -143,7 +143,6 @@
         <div class="mb-6">
             <x-search-bar action="{{ route('products.index') }}"
                           placeholder="Cari produk khas Malang..."
-                          variant="frontend"
                           :reset-url="request('search') ? route('products.index', array_filter(['category' => request('category'), 'sort' => request('sort')])) : null">
                 @if(request('category'))<input type="hidden" name="category" value="{{ request('category') }}">@endif
                 @if(request('sort') && request('sort') !== 'latest')<input type="hidden" name="sort" value="{{ request('sort') }}">@endif

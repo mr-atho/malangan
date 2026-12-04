@@ -1,53 +1,57 @@
 @extends('admin.layout')
-@section('title', 'Manajemen Stok')
+@section('title', 'Stok')
+
+@section('subtitle', number_format($products->total(), 0, ',', '.') . ' produk' . ($filters ? ' sesuai filter' : ''))
 
 @section('admin-content')
+@php $rows = $products->map(fn ($p) => ['id' => $p->id, 'name' => $p->name . ' (stok ' . $p->stock . ')'])->values(); @endphp
+
+@if($errors->any())<p role="alert" class="bg-red-50 text-red-700 rounded-2xl px-4 py-3 text-sm font-semibold mb-4">{{ $errors->first() }}</p>@endif
 
 {{-- Summary cards --}}
 <div class="grid grid-cols-3 gap-4 mb-6">
-    <a href="{{ route('admin.stock.index', ['filter' => 'empty'] + request()->except('filter', 'page')) }}"
+    <a href="{{ route('admin.stock.index', ['filter' => 'empty'] + array_diff_key($filters, ['filter' => 1])) }}"
        class="rounded-2xl p-4 border-2 transition-all {{ $filter === 'empty' ? 'bg-red-50 border-red-300' : 'bg-white border-gray-100 hover:border-red-200' }}">
         <p class="text-2xl font-bold {{ $filter === 'empty' ? 'text-red-600' : 'text-red-500' }}">{{ $summary['empty'] }}</p>
         <p class="text-sm font-medium text-gray-600 mt-0.5">Stok Habis</p>
     </a>
-    <a href="{{ route('admin.stock.index', ['filter' => 'low'] + request()->except('filter', 'page')) }}"
+    <a href="{{ route('admin.stock.index', ['filter' => 'low'] + array_diff_key($filters, ['filter' => 1])) }}"
        class="rounded-2xl p-4 border-2 transition-all {{ $filter === 'low' ? 'bg-amber-50 border-amber-300' : 'bg-white border-gray-100 hover:border-amber-200' }}">
         <p class="text-2xl font-bold {{ $filter === 'low' ? 'text-amber-600' : 'text-amber-500' }}">{{ $summary['low'] }}</p>
         <p class="text-sm font-medium text-gray-600 mt-0.5">Stok Menipis (&le;5)</p>
     </a>
-    <a href="{{ route('admin.stock.index', ['filter' => 'safe'] + request()->except('filter', 'page')) }}"
+    <a href="{{ route('admin.stock.index', ['filter' => 'safe'] + array_diff_key($filters, ['filter' => 1])) }}"
        class="rounded-2xl p-4 border-2 transition-all {{ $filter === 'safe' ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-gray-100 hover:border-emerald-200' }}">
         <p class="text-2xl font-bold {{ $filter === 'safe' ? 'text-emerald-600' : 'text-emerald-500' }}">{{ $summary['safe'] }}</p>
         <p class="text-sm font-medium text-gray-600 mt-0.5">Stok Aman (&gt;5)</p>
     </a>
 </div>
 
-{{-- Search --}}
-<div class="mb-6">
-    <x-search-bar action="{{ route('admin.stock.index') }}"
-                  placeholder="Cari nama produk..."
-                  :reset-url="request()->hasAny(['search','filter']) ? route('admin.stock.index') : null">
-        @if(request('filter'))
-            <input type="hidden" name="filter" value="{{ request('filter') }}">
-        @endif
-    </x-search-bar>
-</div>
-
-{{-- Table --}}
-<div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-x-auto">
+<x-admin.bulk-select scope="stock" noun="produk" :action="route('admin.stock.bulk')" :rows="$rows" :filters="$filters" :deletable="false"
+    :actions="[
+        'set' => ['label' => 'Atur stok', 'input' => 'Stok baru', 'note' => 'Stok semua produk terpilih diganti dengan angka ini.'],
+        'add' => ['label' => 'Tambah stok', 'input' => 'Tambah sebanyak', 'note' => 'Angka ini ditambahkan ke stok masing-masing produk.'],
+        'subtract' => ['label' => 'Kurangi stok', 'input' => 'Kurangi sebanyak', 'note' => 'Stok dikurangi angka ini; tidak akan kurang dari 0.'],
+    ]">
+<x-admin.list-card>
+    <x-slot:toolbar>
+        <x-admin.filter-bar route="admin.stock.index" :filters="$filters" :options="$filterOptions" :per-page="$perPage" placeholder="Cari nama produk" />
+    </x-slot:toolbar>
     <table class="w-full text-sm">
         <thead>
             <tr class="bg-gray-50 border-b border-gray-100">
-                <th class="text-left px-5 py-3.5 font-semibold text-gray-600">Produk</th>
-                <th class="text-left px-4 py-3.5 font-semibold text-gray-600 hidden md:table-cell">Kategori</th>
-                <th class="text-center px-4 py-3.5 font-semibold text-gray-600 w-36">Stok Saat Ini</th>
+                <x-admin.select-all />
+                <x-admin.sort-th column="name" label="Produk" :sort="$sort" :dir="$dir" class="px-2 py-3.5 font-semibold text-gray-600" />
+                <x-admin.sort-th column="category" label="Kategori" :sort="$sort" :dir="$dir" class="px-4 py-3.5 font-semibold text-gray-600 hidden md:table-cell" />
+                <x-admin.sort-th column="stock" label="Stok Saat Ini" align="center" :sort="$sort" :dir="$dir" class="px-4 py-3.5 font-semibold text-gray-600 w-36" />
                 <th class="text-left px-4 py-3.5 font-semibold text-gray-600 w-64">Update Stok</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-50">
             @forelse($products as $product)
-            <tr class="hover:bg-gray-50/50 transition-colors" x-data="{ stock: {{ $product->stock }} }">
-                <td class="px-5 py-3.5">
+            <tr class="transition-colors" :class="has({{ $product->id }}) ? 'bg-[var(--surface)]' : 'hover:bg-gray-50'">
+                <x-admin.select-row :id="$product->id" :name="$product->name" />
+                <td class="px-2 py-3.5">
                     <div class="flex items-center gap-3">
                         <x-product-image class="w-9 h-9" :product="$product" />
                         <div>
@@ -94,7 +98,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="4" class="text-center py-12 text-gray-400">
+                <td colspan="5" class="text-center py-12 text-gray-400">
                     <p class="text-2xl mb-2">📦</p>
                     <p>Tidak ada produk ditemukan</p>
                 </td>
@@ -102,12 +106,13 @@
             @endforelse
         </tbody>
     </table>
-
-    @if($products->hasPages())
-    <div class="px-5 py-4 border-t border-gray-100">
-        {{ $products->links() }}
-    </div>
-    @endif
-</div>
+    <x-slot:footer>
+        @if($products->total() > 0)
+            {{ $products->links() }}
+            <x-admin.per-page route="admin.stock.index" :filters="$filters" :per-page="$perPage" />
+        @endif
+    </x-slot:footer>
+</x-admin.list-card>
+</x-admin.bulk-select>
 
 @endsection

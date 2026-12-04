@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
+    Route::post('products/bulk', [Admin\ProductController::class, 'bulk'])->name('products.bulk');
     Route::get('products/{product}/copy', [Admin\ProductController::class, 'copy'])->name('products.copy');
     Route::resource('products', Admin\ProductController::class);
     Route::post('products/{product}/images', [Admin\ProductController::class, 'storeImages'])->name('products.images.store');
@@ -50,6 +51,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::patch('products/{product}/images/{image}/move', [Admin\ProductController::class, 'moveImage'])->scopeBindings()->name('products.images.move');
     Route::delete('products/{product}/images/{image}', [Admin\ProductController::class, 'destroyImage'])->scopeBindings()->name('products.images.destroy');
     Route::resource('categories', Admin\CategoryController::class)->except(['show']);
+    Route::post('orders/bulk', [Admin\OrderController::class, 'bulk'])->name('orders.bulk');
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
@@ -63,9 +65,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::resource('pages', Admin\PageController::class)->except(['show']);
 
+    Route::get('beranda', [Admin\HomeContentController::class, 'edit'])->name('home-content.edit');
+    Route::put('beranda', [Admin\HomeContentController::class, 'update'])->name('home-content.update');
     Route::get('pengaturan', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('pengaturan', [Admin\SettingController::class, 'update'])->name('settings.update');
 
+    Route::post('stok/bulk', [Admin\StockController::class, 'bulk'])->name('stock.bulk');
     Route::get('stok', [Admin\StockController::class, 'index'])->name('stock.index');
     Route::patch('stok/{product}', [Admin\StockController::class, 'update'])->name('stock.update');
 

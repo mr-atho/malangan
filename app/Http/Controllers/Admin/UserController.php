@@ -5,18 +5,38 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Support\Search;
+use App\Support\Sort;
 
 class UserController extends Controller
 {
     private const PER_PAGE = [20, 50, 100];
+
+    private const FILTER_OPTIONS = [
+        'verified' => ['Verifikasi', ['0' => 'Belum terverifikasi', '1' => 'Terverifikasi']],
+        'orders' => ['Pesanan', ['0' => 'Tanpa pesanan', '1' => 'Punya pesanan']],
+        'role' => ['Role', ['customer' => 'Customer', 'admin' => 'Admin']],
+    ];
+
+    private function activeFilters(Request $request): array
+    {
+        $text = fn (string $key) => is_string($request->input($key)) ? trim($request->input($key)) : '';
+
+        return array_filter(['search' => Search::term($request)] + collect(self::FILTER_OPTIONS)
+            ->map(fn ($option, $key) => isset($option[1][$text($key)]) ? $text($key) : '')->all(), fn ($v) => $v !== '');
+    }
 
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page');
         $perPage = in_array($perPage, self::PER_PAGE, true) ? $perPage : 20;
 
-        $users = $this->filtered($request)->withCount('orders')->withSum('orders', 'total')
-            ->latest()->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $query = $this->filtered($request)->withCount('orders')->withSum('orders', 'total');
+        [$sort, $dir] = Sort::apply($query, $request, [
+            'name' => 'name', 'verified' => 'email_verified_at', 'role' => 'role',
+            'orders' => 'orders_count', 'spent' => 'orders_sum_total', 'joined' => 'created_at',
+        ]);
+        $users = $query->paginate($perPage)->withQueryString();
 
         // Halaman terakhir bisa hilang setelah hapus massal.
         if ($users->isEmpty() && $users->currentPage() > 1) {
@@ -27,6 +47,10 @@ class UserController extends Controller
             'users' => $users,
             'perPage' => $perPage,
             'perPageOptions' => self::PER_PAGE,
+            'sort' => $sort,
+            'dir' => $dir,
+            'filterOptions' => self::FILTER_OPTIONS,
+            'filters' => $this->activeFilters($request),
             'deletableCount' => $this->filtered($request)->deletableInBulk()->whereKeyNot(auth()->id())->count(),
         ]);
     }
@@ -81,8 +105,7 @@ class UserController extends Controller
 
         return User::query()
             ->when($text('search') !== '', fn ($query) => $query->where(fn ($q) => $q
-                ->where('name', 'like', '%' . $text('search') . '%')
-                ->orWhere('email', 'like', '%' . $text('search') . '%')))
+                ->tap(fn ($w) => Search::orWhere(Search::where($w, 'name', $text('search')), 'email', $text('search')))))
             ->when(in_array($text('role'), ['admin', 'customer'], true), fn ($q) => $q->where('role', $text('role')))
             ->when($text('verified') === '1', fn ($q) => $q->whereNotNull('email_verified_at'))
             ->when($text('verified') === '0', fn ($q) => $q->whereNull('email_verified_at'))

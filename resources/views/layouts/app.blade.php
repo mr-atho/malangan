@@ -63,17 +63,8 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         </button>
                         <div x-show="searchOpen" x-cloak @click.outside="searchOpen = false"
-                             class="absolute right-0 top-12 w-80 bg-white rounded-2xl shadow-xl border border-zinc-100 p-3.5 z-50">
-                            <form action="{{ route('products.index') }}" method="GET">
-                                <div class="relative">
-                                    <input type="text" name="search" value="{{ request('search') }}"
-                                           placeholder="Cari produk khas Malang..."
-                                           class="w-full pl-4 pr-10 py-2.5 rounded-full bg-zinc-50 border border-zinc-200 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm text-zinc-800">
-                                    <button type="submit" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-navy transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                    </button>
-                                </div>
-                            </form>
+                             class="absolute right-0 top-12 w-80 bg-white rounded-2xl shadow-xl border border-zinc-100 p-3 z-50" x-init="$watch('searchOpen', open => open && setTimeout(() => $el.querySelector('input')?.focus(), 60))">
+                            <x-search-bar :action="route('products.index')" :value="request()->routeIs('products.index') ? null : ''" placeholder="Cari produk khas Malang..." size="sm" />
                         </div>
                     </div>
 
@@ -140,15 +131,7 @@
         {{-- Mobile menu --}}
         <div x-show="mobileOpen" x-cloak class="lg:hidden border-t border-gray-100 bg-white">
             <div class="px-4 py-4 space-y-1">
-                <form action="{{ route('products.index') }}" method="GET" class="mb-3">
-                    <div class="relative">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari produk..."
-                               class="w-full pl-4 pr-10 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none text-sm text-gray-800">
-                        <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        </button>
-                    </div>
-                </form>
+                <x-search-bar :action="route('products.index')" :value="request()->routeIs('products.index') ? null : ''" placeholder="Cari produk khas Malang..." size="sm" class="mb-3" />
                 <x-site-nav mobile />
                 @guest
                     <div class="pt-3 border-t border-gray-100 flex gap-2">
@@ -295,19 +278,19 @@
                 </div>
                 <div class="lg:col-span-2">
                     <h4 class="font-display font-extrabold mb-4">KATEGORI</h4>
-                    <ul class="space-y-2.5 text-sm">
+                    <ul class="space-y-0.5 text-sm">
                         @foreach([['makanan-kuliner','Makanan & Kuliner'],['kerajinan-tangan','Kerajinan Tangan'],['topeng-kesenian','Topeng & Kesenian'],['batik-malang','Batik Malang'],['souvenir-aksesoris','Souvenir']] as [$slug, $name])
-                            <li><a href="{{ route('products.index', ['category'=>$slug]) }}" class="hover:underline">{{ $name }}</a></li>
+                            <li><a href="{{ route('products.index', ['category'=>$slug]) }}" class="inline-block py-1.5 hover:underline">{{ $name }}</a></li>
                         @endforeach
                     </ul>
                 </div>
                 <div class="lg:col-span-2">
                     <h4 class="font-display font-extrabold mb-4">INFORMASI</h4>
-                    <ul class="space-y-2.5 text-sm">
+                    <ul class="space-y-0.5 text-sm">
                         @foreach(\App\Models\Page::where('show_in_footer', true)->where('is_active', true)->orderBy('sort_order')->orderBy('title')->get() as $_footerPage)
-                            <li><a href="{{ route('pages.show', $_footerPage->slug) }}" class="hover:underline">{{ $_footerPage->title }}</a></li>
+                            <li><a href="{{ route('pages.show', $_footerPage->slug) }}" class="inline-block py-1.5 hover:underline">{{ $_footerPage->title }}</a></li>
                         @endforeach
-                        <li><a href="{{ route('login') }}" class="hover:underline">Masuk / Daftar</a></li>
+                        <li><a href="{{ route('login') }}" class="inline-block py-1.5 hover:underline">Masuk / Daftar</a></li>
                     </ul>
                 </div>
                 <div class="lg:col-span-4">
@@ -333,6 +316,7 @@
             setTimeout(() => fm.remove(), 300);
         }, 3500);
     </script>
-    @stack('scripts')
+    <x-confirm-dialog />
+@stack('scripts')
 </body>
 </html>

@@ -43,9 +43,9 @@
             @endif
         </div>
         
-        <div class="flex items-end justify-between gap-1 pt-3 border-t border-zinc-100">
+        <div class="flex flex-wrap items-end justify-between gap-1 pt-3 border-t border-zinc-100">
             <div>
-                <p class="font-display text-lg sm:text-xl font-extrabold text-navy leading-tight whitespace-nowrap">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                <p class="font-display text-base min-[400px]:text-lg sm:text-xl font-extrabold text-navy leading-tight whitespace-nowrap">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                 @if($product->original_price)
                     <p class="text-xs text-zinc-400 line-through">Rp {{ number_format($product->original_price, 0, ',', '.') }}</p>
                 @endif

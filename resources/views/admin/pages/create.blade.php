@@ -1,14 +1,11 @@
 @extends('admin.layout')
-@section('title', 'Tambah Halaman Baru')
+@section('title', 'Tambah Halaman')
+
+@section('back', route('admin.pages.index'))
+@section('back_label', 'daftar halaman')
 
 @section('admin-content')
 <div class="max-w-4xl">
-    <div class="mb-4">
-        <a href="{{ route('admin.pages.index') }}" class="text-sm text-gray-400 hover:text-navy flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            Kembali ke Daftar Halaman
-        </a>
-    </div>
 
     <form action="{{ route('admin.pages.store') }}" method="POST" class="space-y-5">
         @csrf

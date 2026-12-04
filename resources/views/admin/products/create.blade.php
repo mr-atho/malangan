@@ -1,10 +1,12 @@
 @extends('admin.layout')
 @section('title', $source ? 'Salin Produk' : 'Tambah Produk')
 
-@section('admin-content')
-<a href="{{ route('admin.products.index') }}" class="text-sm text-gray-500 hover:text-navy inline-flex items-center gap-1">← Kembali ke daftar produk</a>
+@section('back', route('admin.products.index'))
+@section('back_label', 'daftar produk')
 
-    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-3 gap-6 items-start mt-4">
+@section('admin-content')
+
+    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-3 gap-6 items-start">
         @csrf
         @if($source)
             <input type="hidden" name="copy_from" value="{{ $source->id }}">

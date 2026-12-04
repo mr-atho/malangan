@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\HomeContent;
 
 class HomeController extends Controller
 {
@@ -28,6 +29,12 @@ class HomeController extends Controller
             $heroProducts = $featuredProducts->unique('category_id')->take(Product::HERO_LIMIT)->values();
         }
 
-        return view('home', compact('banners', 'categories', 'heroProducts', 'featuredProducts', 'bestsellerProducts'));
+        $quality = HomeContent::quality();
+        $sentra = HomeContent::sentra();
+        $qualityProduct = $quality['product_id']
+            ? Product::where('is_active', true)->with('category')->find($quality['product_id'])
+            : null;
+
+        return view('home', compact('quality', 'sentra', 'qualityProduct', 'banners', 'categories', 'heroProducts', 'featuredProducts', 'bestsellerProducts'));
     }
 }

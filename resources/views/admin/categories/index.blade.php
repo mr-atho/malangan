@@ -1,26 +1,12 @@
 @extends('admin.layout')
-@section('title', 'Manajemen Kategori')
+@section('title', 'Kategori')
 
 @section('admin-content')
 <div class="grid lg:grid-cols-2 gap-6">
     {{-- Form Tambah --}}
     <x-card>
         <h3 class="h-card font-display text-navy mb-5">Tambah Kategori Baru</h3>
-        <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
-            @csrf
-            <x-form-input label="Nama Kategori" name="name" :value="old('name')" :required="true" />
-            <x-form-input label="Icon (emoji)" name="icon" :value="old('icon')" placeholder="🛍️" />
-            <div>
-                <label class="field-label">Deskripsi</label>
-                <textarea name="description" rows="2" class="field resize-none">{{ old('description') }}</textarea>
-            </div>
-            <x-form-input label="Urutan Tampil" name="sort_order" type="number" :value="old('sort_order', 0)" min="0" />
-            <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" name="is_active" value="1" checked class="accent-navy w-4 h-4">
-                <span class="text-sm font-medium text-gray-700">Aktif</span>
-            </label>
-            <button type="submit" class="btn-primary w-full">Tambah Kategori</button>
-        </form>
+        <x-admin.category-form />
     </x-card>
 
     {{-- List Kategori --}}
@@ -35,15 +21,15 @@
                     <span class="text-2xl flex-shrink-0">{{ $cat->icon }}</span>
                     <div class="min-w-0">
                         <p class="font-medium text-sm text-gray-800">{{ $cat->name }}</p>
-                        <p class="text-xs text-gray-400">{{ $cat->products_count }} produk · urutan: {{ $cat->sort_order }}</p>
+                        <p class="text-xs text-gray-400">{{ $cat->products_count }} produk · urutan {{ $cat->sort_order }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-shrink-0">
                     <x-status-badge :status="$cat->is_active ? 'active' : 'inactive'" />
-                    <form action="{{ route('admin.categories.destroy', $cat) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
-                        @csrf @method('DELETE')
-                        <button class="btn-xs btn-xs-danger">Hapus</button>
-                    </form>
+                    <x-admin.action icon="edit" label="Edit" :href="route('admin.categories.edit', $cat)" />
+                    <x-admin.action icon="delete" label="Hapus" danger method="DELETE" :action="route('admin.categories.destroy', $cat)"
+                        :disabled="$cat->products_count ? 'Masih berisi ' . $cat->products_count . ' produk' : null"
+                        :confirm="'Kategori ' . $cat->name . ' akan dihapus.'" confirm-title="Hapus kategori?" />
                 </div>
             </div>
             @empty

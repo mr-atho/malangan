@@ -8,20 +8,104 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use Illuminate\Http\Request;
+use App\Support\Search;
+use App\Support\Sort;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
+    private const PER_PAGE = [20, 50, 100];
+
     public function index(Request $request)
     {
-        $query = Product::with('category');
-        if ($request->search) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+        $perPage = (int) $request->query('per_page');
+        $perPage = in_array($perPage, self::PER_PAGE, true) ? $perPage : 20;
+        $query = $this->filtered($request)->with('category');
+        [$sort, $dir] = Sort::apply($query, $request, [
+            'name' => 'name', 'price' => 'price', 'stock' => 'stock', 'created' => 'created_at',
+            'category' => Category::select('name')->whereColumn('categories.id', 'products.category_id')->limit(1),
+        ]);
+        $products = $query->paginate($perPage)->withQueryString();
+        if ($products->isEmpty() && $products->currentPage() > 1) {
+            return redirect($products->url($products->lastPage()));
         }
-        $products = $query->latest()->paginate(20)->withQueryString();
-        return view('admin.products.index', compact('products'));
+
+        return view('admin.products.index', [
+            'products' => $products,
+            'perPage' => $perPage,
+            'filters' => $this->activeFilters($request),
+            'filterOptions' => $this->filterOptions(),
+            'matchingCount' => $this->filtered($request)->count(),
+            'sort' => $sort,
+            'dir' => $dir,
+        ]);
+    }
+
+    public function bulk(Request $request)
+    {
+        if (is_string($request->input('ids'))) {
+            $request->merge(['ids' => array_values(array_filter(explode(',', $request->input('ids')), fn ($id) => $id !== ''))]);
+        }
+        $data = $request->validate([
+            'action' => 'required|in:delete,delete_matching,activate,deactivate',
+            'ids' => 'required_unless:action,delete_matching|array|max:1000',
+            'ids.*' => 'integer',
+            'confirm_count' => 'required_if:action,delete_matching|integer',
+        ], ['ids.required_unless' => 'Pilih minimal satu produk.', 'ids.max' => 'Maksimal 1.000 produk sekali proses.']);
+
+        if ($data['action'] === 'delete_matching') {
+            $query = $this->filtered($request);
+            if (! $this->activeFilters($request) || $query->count() !== (int) $data['confirm_count']) {
+                return back()->with('error', 'Jumlah produk berubah. Periksa daftar lalu ulangi.');
+            }
+        } else {
+            $query = Product::whereIn('id', $data['ids']);
+        }
+
+        $done = match ($data['action']) {
+            // Hapus per model agar perilakunya sama dengan hapus satu produk.
+            'delete', 'delete_matching' => $query->get()->each->delete()->count(),
+            'activate' => (clone $query)->where('is_active', false)->update(['is_active' => true]),
+            'deactivate' => (clone $query)->where('is_active', true)->update(['is_active' => false]),
+        };
+        Product::renumberHero();
+
+        $verb = str_starts_with($data['action'], 'delete') ? 'dihapus' : 'diperbarui';
+        $skipped = $data['action'] === 'delete_matching' ? 0 : count(array_unique($data['ids'])) - $done;
+
+        return back()->with($done ? 'success' : 'error', "{$done} produk {$verb}." . ($skipped ? " {$skipped} dilewati." : ''))->with('bulk_done', $done > 0);
+    }
+
+    private function filterOptions(): array
+    {
+        return [
+            'category' => ['Kategori', Category::orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => $n])->all()],
+            'status' => ['Status', ['active' => 'Aktif', 'inactive' => 'Nonaktif']],
+        ];
+    }
+
+    private function activeFilters(Request $request): array
+    {
+        $text = fn (string $key) => is_string($request->input($key)) ? trim($request->input($key)) : '';
+        $options = $this->filterOptions();
+
+        return array_filter([
+            'search' => Search::term($request),
+            'category' => isset($options['category'][1][$text('category')]) ? $text('category') : '',
+            'status' => isset($options['status'][1][$text('status')]) ? $text('status') : '',
+        ], fn ($v) => $v !== '');
+    }
+
+    private function filtered(Request $request)
+    {
+        $f = $this->activeFilters($request);
+
+        return Product::query()
+            ->when(isset($f['search']), fn ($q) => Search::where($q, 'name', $f['search']))
+            ->when(isset($f['category']), fn ($q) => $q->where('category_id', (int) $f['category']))
+            ->when(isset($f['status']), fn ($q) => $q->where('is_active', $f['status'] === 'active'));
     }
 
     public function create()

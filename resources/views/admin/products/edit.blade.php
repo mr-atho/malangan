@@ -1,21 +1,22 @@
 @extends('admin.layout')
 @section('title', 'Edit Produk')
 
+@section('back', route('admin.products.index'))
+@section('back_label', 'daftar produk')
+@section('subtitle', $product->name)
+@section('actions')<a href="{{ route('products.show', $product->slug) }}" target="_blank" rel="noopener" class="btn-ghost">Lihat di toko</a><a href="{{ route('admin.products.copy', $product) }}" class="btn-ghost">Salin Produk</a>@endsection
+
 @section('admin-content')
-<div class="flex flex-wrap items-center justify-between gap-3">
-    <a href="{{ route('admin.products.index') }}" class="text-sm text-gray-500 hover:text-navy inline-flex items-center gap-1">← Kembali</a>
-    <a href="{{ route('admin.products.copy', $product) }}" class="btn-ghost">Salin Produk</a>
-</div>
 
 
-<div class="grid md:grid-cols-3 gap-6 items-start mt-4">
+<div class="grid md:grid-cols-3 gap-6 items-start">
 
     {{-- Kolom Kiri: Form --}}
     <div class="md:col-span-2 space-y-5">
         <form action="{{ route('admin.products.update', $product) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf @method('PUT')
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-                <h3 class="h-card font-display text-navy mb-5">Edit Produk</h3>
+                <h3 class="h-card font-display text-navy mb-5">Informasi Produk</h3>
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
                         <label class="field-label">Nama Produk *</label>

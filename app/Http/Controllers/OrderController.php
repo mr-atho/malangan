@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Cart;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use App\Support\Search;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
@@ -16,9 +17,13 @@ class OrderController extends Controller
 
         $orders = Order::where('user_id', auth()->id())
             ->when($status, fn ($q) => $q->where('status', $status))
+            // Cari nomor pesanan atau nama produk yang pernah dipesan.
+            ->when($term = Search::term($request), fn ($q) => $q->where(fn ($w) => $w
+                ->tap(fn ($w) => Search::where($w, 'order_number', $term))
+                ->orWhereHas('items', fn ($i) => Search::where($i, 'product_name', $term))))
             ->with('items.product.category')->latest()->paginate(10)->withQueryString();
 
-        return view('orders.index', compact('orders', 'status'));
+        return view('orders.index', ['orders' => $orders, 'status' => $status, 'term' => $term]);
     }
 
     public function show(string $orderNumber)

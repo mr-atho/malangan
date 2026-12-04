@@ -1,11 +1,11 @@
 @extends('admin.layout')
 @section('title', 'Edit Pengguna')
 
+@section('back', route('admin.users.show', $user))
+@section('back_label', 'detail pengguna')
+
 @section('admin-content')
 <div class="max-w-2xl">
-    <div class="flex items-center justify-between mb-6">
-        <a href="{{ route('admin.users.show', $user) }}" class="text-sm text-gray-500 hover:text-navy inline-flex items-center gap-1">← Kembali ke detail</a>
-    </div>
 
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100">
@@ -14,7 +14,7 @@
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
                 <div>
-                    <h2 class="h-card font-display text-navy">Edit: {{ $user->name }}</h2>
+                    <h2 class="h-card font-display text-navy">{{ $user->name }}</h2>
                     <p class="text-xs text-gray-400">{{ $user->email }}</p>
                 </div>
             </div>

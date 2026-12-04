@@ -1,25 +1,24 @@
 @extends('admin.layout')
 @section('title', 'Notifikasi')
 
-@section('admin-content')
-<div class="flex flex-wrap gap-3 items-center justify-between mb-5">
-    <p class="text-sm text-gray-400">{{ $notifications->total() }} notifikasi</p>
-    <div class="flex gap-2">
-        <form action="{{ route('admin.notifications.mark-all-read') }}" method="POST">
+@section('subtitle', number_format($notifications->total(), 0, ',', '.') . ' notifikasi')
+@section('actions')
+<form action="{{ route('admin.notifications.mark-all-read') }}" method="POST">
             @csrf @method('PATCH')
             <button class="btn-xs">
                 Tandai Semua Dibaca
             </button>
         </form>
         <form action="{{ route('admin.notifications.destroy-all') }}" method="POST"
-              onsubmit="return confirm('Hapus semua notifikasi?')">
+              data-confirm="Semua notifikasi akan dihapus permanen." data-confirm-title="Hapus semua notifikasi?" data-confirm-button="Ya, hapus semua">
             @csrf @method('DELETE')
             <button class="btn-xs btn-xs-danger">
                 Hapus Semua
             </button>
         </form>
-    </div>
-</div>
+@endsection
+
+@section('admin-content')
 
 <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
     @forelse($notifications as $notif)
@@ -52,14 +51,7 @@
             @if($isUnread)
                 <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
             @endif
-            <form action="{{ route('admin.notifications.destroy', $notif->id) }}" method="POST">
-                @csrf @method('DELETE')
-                <button class="text-gray-300 hover:text-red-400 transition-colors p-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </form>
+            <x-admin.action icon="delete" label="Hapus" danger method="DELETE" :action="route('admin.notifications.destroy', $notif->id)" />
         </div>
     </div>
     @empty

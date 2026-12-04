@@ -8,6 +8,6 @@
     </span>
     <span class="flex-1 -ml-5 pl-10 pr-5 py-4 bg-navy text-white rounded-r-2xl group-hover:brightness-90 transition">
         <strong class="block font-display font-extrabold uppercase">{{ $place }}</strong>
-        <span class="text-sm">{{ $info }}</span>
+        @if($info)<span class="text-sm">{{ $info }}</span>@endif
     </span>
 </a>

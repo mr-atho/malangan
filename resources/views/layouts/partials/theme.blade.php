@@ -39,7 +39,7 @@
     .h-page { font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
     .h-section { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 900; text-transform: uppercase; }
     .h-card { font-size: 1.125rem; font-weight: 800; }
-    .h-bar { font-size: 1.25rem; font-weight: 900; text-transform: uppercase; }
+    .h-bar { font-size: clamp(1rem, 4.2vw, 1.25rem); font-weight: 900; text-transform: uppercase; }
 
     /* Tombol */
     .btn-primary, .btn-ghost, .btn-danger, .btn-auth, .btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1.6rem; border: 1.5px solid transparent; border-radius: 9999px; font-size: .9375rem; font-weight: 700; line-height: 1.3; text-align: center; transition: background-color .2s, box-shadow .2s, border-color .2s, color .2s; }

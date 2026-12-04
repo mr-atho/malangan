@@ -124,3 +124,8 @@ input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus
 .tab-panel.is-before { transform: translateX(-70px); }
 .tab-panel.is-after { transform: translateX(70px); }
 @media (prefers-reduced-motion: reduce) { .hero-layer, .tab-panel, .tab-pill { transition-duration: .01s; transition-delay: 0s; transform: none; } }
+
+/* Kolom pencarian standar (<x-search-field>) */
+.search-input { outline: none; transition: border-color .15s, box-shadow .15s; }
+.search-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(59,112,146,.18); }
+.search-input::-webkit-search-cancel-button, .search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }

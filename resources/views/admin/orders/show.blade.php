@@ -1,9 +1,12 @@
 @extends('admin.layout')
 @section('title', 'Detail Pesanan')
 
+@section('back', route('admin.orders.index'))
+@section('back_label', 'daftar pesanan')
+@section('subtitle', $order->order_number . ' · ' . $order->created_at->format('d M Y, H:i'))
+
 @section('admin-content')
 <div class="max-w-3xl">
-    <a href="{{ route('admin.orders.index') }}" class="text-sm text-gray-500 hover:text-navy mb-6 inline-flex items-center gap-1">← Kembali ke pesanan</a>
 
     <div class="space-y-5">
 

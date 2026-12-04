@@ -4,19 +4,49 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Notifications\OrderStatusUpdatedNotification;
 use Illuminate\Http\Request;
+use App\Support\Search;
+use App\Support\Sort;
 
 class OrderController extends Controller
 {
     public function index(Request $request)
     {
         $query = Order::with('user');
-        if ($request->status) {
-            $query->where('status', $request->status);
+        $status = $request->query('status');
+        if (is_string($status) && isset(Order::STATUSES[$status])) {
+            $query->where('status', $status);
         }
-        $orders = $query->latest()->paginate(20)->withQueryString();
-        return view('admin.orders.index', compact('orders'));
+        // Cari nomor pesanan, nama/HP penerima, atau nama/email akun pemesan.
+        if ($term = Search::term($request)) {
+            $query->where(function ($q) use ($term) {
+                Search::where($q, 'order_number', $term);
+                Search::orWhere($q, 'shipping_name', $term);
+                Search::orWhere($q, 'shipping_phone', $term);
+                $q->orWhereHas('user', fn ($u) => Search::orWhere(Search::where($u, 'name', $term), 'email', $term));
+            });
+        }
+        [$sort, $dir] = Sort::apply($query, $request, ['number' => 'order_number', 'customer' => 'shipping_name', 'total' => 'total', 'status' => 'status', 'date' => 'created_at']);
+        $orders = $query->paginate(20)->withQueryString();
+        return view('admin.orders.index', compact('orders', 'sort', 'dir'));
+    }
+
+    public function bulk(Request $request)
+    {
+        if (is_string($request->input('ids'))) {
+            $request->merge(['ids' => array_values(array_filter(explode(',', $request->input('ids')), fn ($id) => $id !== ''))]);
+        }
+        $data = $request->validate([
+            'action' => 'required|in:' . implode(',', array_keys(Order::STATUSES)),
+            'ids' => 'required|array|max:200',
+            'ids.*' => 'integer',
+        ], ['ids.required' => 'Pilih minimal satu pesanan.', 'ids.max' => 'Maksimal 200 pesanan sekali proses.']);
+
+        $orders = Order::with('user')->whereIn('id', $data['ids'])->get();
+        $done = $orders->filter(fn (Order $order) => $order->changeStatus($data['action']))->count();
+        $skipped = count(array_unique($data['ids'])) - $done;
+
+        return back()->with($done ? 'success' : 'error', "{$done} pesanan diubah ke " . Order::STATUSES[$data['action']] . '.' . ($skipped ? " {$skipped} dilewati karena statusnya sudah sama." : ''))->with('bulk_done', $done > 0);
     }
 
     public function show(Order $order)
@@ -29,22 +59,7 @@ class OrderController extends Controller
     {
         $request->validate(['status' => 'required|in:pending,processing,shipped,delivered,cancelled']);
 
-        $updates = ['status' => $request->status];
-
-        if ($request->status === 'shipped') {
-            $updates['shipped_at'] = now();
-        } elseif ($request->status === 'delivered') {
-            $updates['delivered_at'] = now();
-            $updates['payment_status'] = 'paid';
-            $updates['paid_at'] = now();
-        }
-
-        $oldStatus = $order->status;
-        $order->update($updates);
-
-        if ($order->user) {
-            $order->user->notify(new OrderStatusUpdatedNotification($order, $oldStatus));
-        }
+        $order->changeStatus($request->status);
 
         return back()->with('success', 'Status pesanan diperbarui!');
     }

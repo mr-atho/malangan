@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Support\Search;
 
 class ProductController extends Controller
 {
@@ -26,7 +27,7 @@ class ProductController extends Controller
 
         $query = Product::where('is_active', true)->with('category')
             ->when($input['category'] !== '', fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $input['category'])))
-            ->when($input['search'] !== '', fn ($q) => $q->where('name', 'like', '%' . $input['search'] . '%'))
+            ->when($input['search'] !== '', fn ($q) => Search::where($q, 'name', $input['search']))
             ->when($input['min_price'] !== '', fn ($q) => $q->where('price', '>=', $input['min_price']))
             ->when($input['max_price'] !== '', fn ($q) => $q->where('price', '<=', $input['max_price']));
 

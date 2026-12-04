@@ -1,14 +1,13 @@
 @extends('admin.layout')
-@section('title', 'Edit: ' . $page->title)
+@section('title', 'Edit Halaman')
+
+@section('back', route('admin.pages.index'))
+@section('back_label', 'daftar halaman')
+@section('subtitle', $page->title)
+@section('actions')<a href="{{ url('/halaman/' . $page->slug) }}" target="_blank" rel="noopener" class="btn-ghost">Lihat di toko</a>@endsection
 
 @section('admin-content')
 <div class="max-w-4xl">
-    <div class="mb-4">
-        <a href="{{ route('admin.pages.index') }}" class="text-sm text-gray-400 hover:text-navy flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            Kembali ke Daftar Halaman
-        </a>
-    </div>
 
     <form action="{{ route('admin.pages.update', $page) }}" method="POST" class="space-y-5">
         @csrf @method('PATCH')

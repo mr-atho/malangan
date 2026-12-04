@@ -35,7 +35,7 @@
                     <button class="{{ $btn }}" title="Jadikan utama" aria-label="Jadikan gambar {{ $loop->iteration }} utama">★</button>
                 </form>
                 @endif
-                <form action="{{ route('admin.products.images.destroy', [$product, $img]) }}" method="POST" onsubmit="return confirm('Hapus gambar ini?')">
+                <form action="{{ route('admin.products.images.destroy', [$product, $img]) }}" method="POST" data-confirm="Gambar {{ $loop->iteration }} akan dihapus dari produk ini." data-confirm-title="Hapus gambar?">
                     @csrf @method('DELETE')
                     <button class="{{ $btn }} !text-red-600" title="Hapus" aria-label="Hapus gambar {{ $loop->iteration }}">✕</button>
                 </form>

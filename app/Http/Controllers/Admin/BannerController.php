@@ -69,7 +69,7 @@ class BannerController extends Controller
             'title' => 'required|string|max:200',
             'subtitle' => 'nullable|string|max:500',
             'image' => $imageRule . '|image|max:2048',
-            'link' => ['nullable', 'string', 'max:255', 'regex:#^(/(?!/)|https?://)#i'],
+            'link' => ['nullable', 'string', 'max:255', 'regex:#^(/(?![/\\\\])|https?://)#i'],
             'button_text' => 'nullable|string|max:50',
             'sort_order' => 'nullable|integer|between:0,999',
         ], ['link.regex' => 'Link harus diawali / atau http(s)://']);

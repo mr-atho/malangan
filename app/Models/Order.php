@@ -31,6 +31,27 @@ class Order extends Model
         'cancelled' => 'Dibatalkan',
     ];
 
+    /** Ubah status beserta tanggalnya dan beri tahu pelanggan. False bila statusnya sudah sama. */
+    public function changeStatus(string $status): bool
+    {
+        if ($this->status === $status) {
+            return false;
+        }
+
+        $updates = ['status' => $status];
+        if ($status === 'shipped') {
+            $updates['shipped_at'] = now();
+        } elseif ($status === 'delivered') {
+            $updates += ['delivered_at' => now(), 'payment_status' => 'paid', 'paid_at' => now()];
+        }
+
+        $oldStatus = $this->status;
+        $this->update($updates);
+        $this->user?->notify(new \App\Notifications\OrderStatusUpdatedNotification($this, $oldStatus));
+
+        return true;
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

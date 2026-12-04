@@ -1,16 +1,10 @@
 @extends('admin.layout')
-@section('title', 'Manajemen Halaman')
+@section('title', 'Halaman')
+
+@section('subtitle', 'Halaman informasi toko dan menu footer')
+@section('actions')<a href="{{ route('admin.pages.create') }}" class="btn-primary whitespace-nowrap"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Tambah Halaman</a>@endsection
 
 @section('admin-content')
-<div class="flex items-center justify-between mb-5">
-    <div>
-        <p class="text-sm text-gray-400 mt-0.5">Kelola halaman informasi dan pengaturan menu footer</p>
-    </div>
-    <a href="{{ route('admin.pages.create') }}" class="btn-primary">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-        Tambah Halaman
-    </a>
-</div>
 
 <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-x-auto">
     <div class="min-w-[720px] px-6 py-3 border-b border-gray-100 bg-gray-50 grid grid-cols-12 gap-4 text-xs font-semibold text-gray-400 uppercase tracking-wide">
@@ -44,21 +38,9 @@
             </div>
 
             <div class="col-span-3 flex items-center justify-end gap-2">
-                <a href="{{ url('/halaman/' . $page->slug) }}" target="_blank"
-                   class="btn-xs">
-                    Lihat ↗
-                </a>
-                <a href="{{ route('admin.pages.edit', $page) }}"
-                   class="btn-xs btn-xs-solid">
-                    Edit
-                </a>
-                <form action="{{ route('admin.pages.destroy', $page) }}" method="POST"
-                      data-title="{{ $page->title }}" onsubmit="return confirm('Hapus halaman ' + this.dataset.title + '? Tindakan ini tidak bisa dibatalkan.')">
-                    @csrf @method('DELETE')
-                    <button class="btn-xs btn-xs-danger">
-                        Hapus
-                    </button>
-                </form>
+                <x-admin.action icon="external" label="Lihat di toko" new-tab :href="url('/halaman/' . $page->slug)" />
+                <x-admin.action icon="edit" label="Edit" :href="route('admin.pages.edit', $page)" />
+                <x-admin.action icon="delete" label="Hapus" danger method="DELETE" :action="route('admin.pages.destroy', $page)" :confirm="'Halaman ' . $page->title . ' akan dihapus. Tindakan ini tidak bisa dibatalkan.'" confirm-title="Hapus halaman?" />
             </div>
         </div>
         @empty
