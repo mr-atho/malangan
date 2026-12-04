@@ -30,15 +30,17 @@
 {{-- Sidebar admin; `open` (menu ponsel) berasal dari layout. --}}
 <aside id="admin_sidebar" class="bg-navy text-white w-64 flex-shrink-0 flex flex-col fixed inset-y-0 left-0 z-30 transition-transform duration-200 ease-in-out lg:visible lg:relative lg:translate-x-0 lg:inset-auto"
        :class="open ? 'translate-x-0' : '-translate-x-full invisible'" aria-label="Menu admin">
-    <div class="h-16 flex-shrink-0 flex items-center gap-1 pl-5 pr-2 border-b border-white/20">
+    @php
+        $logo = \App\Models\Setting::logoUrl(true);
+        // Logo utama (tanpa versi terang) ditaruh di pita putih setinggi bilah atas,
+        // supaya menyatu dengan header dan tidak perlu "kotak" putih di atas latar gelap.
+        $onWhite = $logo && ! \App\Models\Setting::get('logo_light');
+    @endphp
+    <div class="h-16 flex-shrink-0 flex items-center gap-2 pl-5 pr-2 border-b {{ $onWhite ? 'bg-white border-gray-200' : 'border-white/20' }}">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0 flex-1 rounded-xl" aria-label="malangan.com, panel admin">
-            @php $logo = \App\Models\Setting::logoUrl(true); @endphp
             @if($logo)
-                <span class="min-w-0 leading-tight">
-                    {{-- Tanpa logo terang, logo utama diberi latar putih agar terbaca di sidebar gelap. --}}
-                    <span class="{{ \App\Models\Setting::get('logo_light') ? '' : 'bg-white rounded-lg px-2 py-1' }} inline-flex"><img src="{{ $logo }}" alt="" class="h-7 max-w-[150px] w-auto object-contain"></span>
-                    <span class="block text-xs text-white/90 mt-0.5">Panel Admin</span>
-                </span>
+                <img src="{{ $logo }}" alt="" class="h-10 w-auto max-w-[160px] object-contain object-left min-w-0">
+                <span class="flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ $onWhite ? 'bg-navy text-white' : 'bg-white/15 text-white' }}">Admin</span>
             @else
                 <img src="{{ asset('images/icon.svg') }}" alt="" class="w-10 h-10 rounded-xl ring-2 ring-white/40 flex-shrink-0">
                 <span class="min-w-0 leading-tight">
@@ -47,7 +49,7 @@
                 </span>
             @endif
         </a>
-        <button type="button" @click="open = false" aria-label="Tutup menu" class="lg:hidden w-10 h-10 rounded-full hover:bg-white/15 flex items-center justify-center">
+        <button type="button" @click="open = false" aria-label="Tutup menu" class="lg:hidden w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center {{ $onWhite ? 'text-navy hover:bg-[var(--surface)]' : 'hover:bg-white/15' }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
     </div>

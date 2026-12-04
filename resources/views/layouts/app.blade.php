@@ -45,7 +45,7 @@
 
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="flex-shrink-0">
-                    <x-logo class="text-xl text-navy" />
+                    <x-logo class="text-xl text-navy" img-class="h-11 sm:h-14 max-w-[170px] sm:max-w-[240px]" />
                 </a>
 
                 {{-- Center nav (desktop): pil putih --}}

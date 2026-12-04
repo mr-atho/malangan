@@ -43,7 +43,7 @@ class LogoSettingTest extends TestCase
         Storage::disk('public')->assertExists($first);
         $url = asset('storage/' . $first);
         $this->get('/')->assertSee('<img src="' . $url . '" alt="malangan.com"', false)->assertDontSee('malangan<span class="text-gold">', false);
-        $this->get('/admin')->assertSee($url)->assertSee('bg-white rounded-lg px-2 py-1', false);
+        $this->get('/admin')->assertSee($url)->assertSee('bg-white border-gray-200', false);
         auth()->logout();
         $this->get('/login')->assertSee($url);
 
@@ -58,7 +58,7 @@ class LogoSettingTest extends TestCase
     {
         $this->save(['logo' => $this->png(), 'logo_light' => $this->png()]);
         $light = Setting::get('logo_light');
-        $this->get('/admin')->assertSee(asset('storage/' . $light))->assertDontSee('bg-white rounded-lg px-2 py-1', false);
+        $this->get('/admin')->assertSee(asset('storage/' . $light))->assertDontSee('bg-white border-gray-200', false);
         $this->save(['remove_logo_light' => 1]);
         $this->assertNull(Setting::get('logo_light'));
         Storage::disk('public')->assertMissing($light);
