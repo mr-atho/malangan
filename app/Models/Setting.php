@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Once;
 
 class Setting extends Model
 {
@@ -14,14 +15,29 @@ class Setting extends Model
 
     protected $fillable = ['key', 'value'];
 
+    /** Semua pengaturan dibaca sekali per request. */
+    private static function cached(): array
+    {
+        return once(fn () => static::query()->pluck('value', 'key')->all());
+    }
+
     public static function get(string $key, ?string $default = null): ?string
     {
-        return static::find($key)?->value ?? $default;
+        return static::cached()[$key] ?? $default;
     }
 
     public static function set(string $key, ?string $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value]);
+        Once::flush();
+    }
+
+    /** URL logo unggahan admin; $light = versi untuk latar gelap (jatuh ke logo utama). */
+    public static function logoUrl(bool $light = false): ?string
+    {
+        $path = ($light ? static::get('logo_light') : null) ?? static::get('logo');
+
+        return $path ? asset('storage/' . $path) : null;
     }
 
     /** Tautan chat WhatsApp admin, atau null bila nomor belum diisi. */

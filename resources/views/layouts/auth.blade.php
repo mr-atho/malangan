@@ -36,11 +36,11 @@
     {{-- Logo --}}
     <div class="text-center mb-7">
         <a href="{{ route('home') }}" class="inline-flex items-center gap-2 group">
-            @if(file_exists(public_path('images/logo.png')))
-                <img src="{{ asset('images/logo.png') }}" alt="malangan.com" class="h-10 w-auto">
+            @if(\App\Models\Setting::logoUrl())
+                <x-logo img-class="h-12 max-w-[220px]" />
             @else
-                <div class="w-10 h-10 bg-navy rounded-full flex items-center justify-center font-display font-bold text-white text-sm">M</div>
-                <span class="font-display text-2xl font-bold text-navy">malangan<span class="text-gold">.com</span></span>
+                <img src="{{ asset('images/icon.svg') }}" alt="" class="w-10 h-10 rounded-xl">
+                <x-logo class="text-2xl text-navy" />
             @endif
         </a>
     </div>

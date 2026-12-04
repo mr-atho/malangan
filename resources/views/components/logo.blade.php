@@ -1,6 +1,8 @@
-@props(['accent' => 'text-gold'])
-@if(file_exists(public_path('images/logo.png')))
-    <img src="{{ asset('images/logo.png') }}" alt="malangan.com" {{ $attributes->merge(['class' => 'h-8 w-auto']) }}>
+@props(['accent' => 'text-gold', 'light' => false, 'imgClass' => 'h-9 max-w-[170px]'])
+{{-- Logo gambar dari Admin → Pengaturan; bila kosong tampil tulisan. --}}
+@php $logo = \App\Models\Setting::logoUrl($light); @endphp
+@if($logo)
+    <img src="{{ $logo }}" alt="malangan.com" class="{{ $imgClass }} w-auto object-contain object-left">
 @else
     <span {{ $attributes->merge(['class' => 'font-display font-extrabold tracking-tight']) }}>malangan<span class="{{ $accent }}">.com</span></span>
 @endif

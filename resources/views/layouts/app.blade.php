@@ -289,7 +289,7 @@
         <div class="relative z-10 max-w-7xl mx-auto bg-[var(--footer)] text-[var(--ink)] rounded-3xl p-6 sm:p-8 md:p-12">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
                 <div class="lg:col-span-4">
-                    <x-logo class="text-2xl" />
+                    <x-logo class="text-2xl" img-class="h-11 max-w-[200px]" />
                     <p class="text-sm leading-relaxed mt-4 max-w-xs">Produk asli dan souvenir khas Malang Raya. Dari hati pengrajin lokal, untuk seluruh Indonesia.</p>
                     <p class="text-sm mt-4">Kota Malang, Jawa Timur<br><a class="underline" href="mailto:info@malangan.com">info@malangan.com</a></p>
                 </div>
