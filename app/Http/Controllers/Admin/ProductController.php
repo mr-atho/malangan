@@ -26,9 +26,22 @@ class ProductController extends Controller
 
     public function create()
     {
+        return $this->form();
+    }
+
+    /** Form tambah produk yang sudah terisi dari produk lain. */
+    public function copy(Product $product)
+    {
+        return $this->form($product->load('images'));
+    }
+
+    private function form(?Product $source = null)
+    {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
         $heroProducts = Product::inHero()->get();
-        return view('admin.products.create', compact('categories', 'heroProducts'));
+        $sourceImages = $source ? $this->copyableImages($source) : [];
+
+        return view('admin.products.create', compact('categories', 'heroProducts', 'source', 'sourceImages'));
     }
 
     public function store(Request $request)
@@ -43,24 +56,60 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'weight' => 'nullable|string',
             'origin' => 'nullable|string|max:100',
-            'thumbnail' => 'nullable|image|max:2048',
-            'is_active' => 'boolean',
-            'is_featured' => 'boolean',
-            'is_bestseller' => 'boolean',
-        ]);
+            'images' => 'nullable|array|max:20',
+            'images.*' => 'image|max:2048',
+            'copy_from' => 'nullable|integer|exists:products,id',
+        ], $this->imageMessages());
 
         $data += $this->heroData($request);
         $data['slug'] = Str::slug($request->name) . '-' . Str::random(4);
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_bestseller'] = $request->boolean('is_bestseller');
+        $source = isset($data['copy_from']) ? Product::find($data['copy_from']) : null;
+        unset($data['images'], $data['copy_from']);
 
-        if ($request->hasFile('thumbnail')) {
-            $data['thumbnail'] = $request->file('thumbnail')->store('products', 'public');
+        $product = Product::create($data);
+
+        // Salin file gambar (bukan sekadar path) agar tiap produk berdiri sendiri.
+        $paths = [];
+        if ($source && $request->boolean('copy_images')) {
+            foreach ($this->copyableImages($source) as $path) {
+                $copy = 'products/' . Str::random(40) . '.' . pathinfo($path, PATHINFO_EXTENSION);
+                if (Storage::disk('public')->exists($path) && Storage::disk('public')->copy($path, $copy)) {
+                    $paths[] = $copy;
+                }
+            }
         }
+        foreach ($request->file('images', []) as $file) {
+            $paths[] = $file->store('products', 'public');
+        }
+        foreach ($paths as $i => $path) {
+            $product->images()->create(['image' => $path, 'is_primary' => false, 'sort_order' => $i + 1]);
+        }
+        $product->usePrimaryImage($product->images()->first());
+        $product->syncHeroOrder();
 
-        Product::create($data)->syncHeroOrder();
-        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil ditambahkan!');
+        return redirect()->route('admin.products.edit', $product)->with('success', $source ? 'Salinan produk berhasil dibuat.' : 'Produk berhasil ditambahkan!');
+    }
+
+    /** Foto asli produk sumber: gambar utama lebih dulu, lalu galeri sesuai urutan. */
+    private function copyableImages(Product $product): array
+    {
+        return collect($product->has_photo ? [$product->thumbnail] : [])
+            ->merge($product->images->pluck('image'))
+            ->reject(fn ($path) => Product::isPlaceholderPhoto($path))
+            ->unique()->values()->all();
+    }
+
+    private function imageMessages(): array
+    {
+        return [
+            'images.max' => 'Maksimal 20 gambar sekali unggah.',
+            'images.*.image' => 'File harus berupa gambar.',
+            'images.*.max' => 'Ukuran tiap gambar maksimal 2 MB.',
+            'images.*.uploaded' => 'Gambar gagal diunggah. Periksa ukuran filenya.',
+        ];
     }
 
     public function edit(Product $product)
@@ -76,13 +125,7 @@ class ProductController extends Controller
         $request->validate([
             'images' => 'required|array|max:20',
             'images.*' => 'image|max:2048',
-        ], [
-            'images.required' => 'Pilih minimal satu gambar.',
-            'images.max' => 'Maksimal 20 gambar sekali unggah.',
-            'images.*.image' => 'File harus berupa gambar.',
-            'images.*.max' => 'Ukuran tiap gambar maksimal 2 MB.',
-            'images.*.uploaded' => 'Gambar gagal diunggah. Periksa ukuran filenya.',
-        ]);
+        ], ['images.required' => 'Pilih minimal satu gambar.'] + $this->imageMessages());
 
         $nextOrder = (int) $product->images()->max('sort_order') + 1;
         $first = null;

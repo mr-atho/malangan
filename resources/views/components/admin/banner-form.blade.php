@@ -16,19 +16,13 @@
     @endforeach
     <p class="text-xs text-gray-500">Tombol tampil bila Link dan Teks Tombol diisi.</p>
 
-    <div x-data="{ preview: null }">
-        <label class="field-label" for="banner_image">{{ $banner ? 'Ganti Gambar (opsional)' : 'Gambar Banner *' }}</label>
+    <div>
         @if($banner)
-            <img src="{{ $banner->image_url }}" x-show="! preview" alt="Gambar banner saat ini" class="w-full max-w-sm h-40 object-cover rounded-2xl mb-3 bg-gray-100">
+            <p class="field-label">Gambar saat ini</p>
+            <img src="{{ $banner->image_url }}" alt="Gambar banner saat ini" class="w-full max-w-sm h-40 object-cover rounded-2xl mb-3 bg-gray-100">
+            @unless($banner->has_photo)<p class="text-xs text-amber-700 -mt-1 mb-3">Ini gambar contoh; di beranda tampil sebagai ilustrasi sampai Anda mengunggah gambar.</p>@endunless
         @endif
-        <img :src="preview" x-show="preview" x-cloak alt="Pratinjau gambar baru" class="w-full max-w-sm h-40 object-cover rounded-2xl mb-3 bg-gray-100">
-        <input id="banner_image" type="file" name="image" accept="image/*" @required(! $banner) class="field"
-               @change="preview && URL.revokeObjectURL(preview); preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null">
-        @error('image')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
-        <p class="text-xs text-gray-500 mt-1">Maksimal 2 MB.{{ $banner ? ' Kosongkan bila gambar tidak diganti.' : '' }}</p>
-        @if($banner && ! $banner->has_photo)
-            <p class="text-xs text-amber-700 mt-1">Ini gambar contoh; di beranda tampil sebagai ilustrasi sampai Anda mengunggah gambar.</p>
-        @endif
+        <x-admin.dropzone name="image" :required="! $banner" :label="$banner ? 'Ganti Gambar (opsional)' : 'Gambar Banner *'" :hint="'JPG, PNG, atau WEBP, maks 2 MB.' . ($banner ? ' Kosongkan bila tidak diganti.' : '')" />
     </div>
 
     <div class="flex flex-wrap items-end gap-6">

@@ -2,7 +2,10 @@
 @section('title', 'Edit Produk')
 
 @section('admin-content')
-<a href="{{ route('admin.products.index') }}" class="text-sm text-gray-500 hover:text-navy mb-6 inline-flex items-center gap-1">← Kembali</a>
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="{{ route('admin.products.index') }}" class="text-sm text-gray-500 hover:text-navy inline-flex items-center gap-1">← Kembali</a>
+    <a href="{{ route('admin.products.copy', $product) }}" class="btn-ghost">Salin Produk</a>
+</div>
 
 
 <div class="grid md:grid-cols-3 gap-6 items-start mt-4">

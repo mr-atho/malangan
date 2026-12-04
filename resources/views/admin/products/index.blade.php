@@ -71,6 +71,7 @@
                 <td class="px-5 py-3.5 text-right">
                     <div class="flex items-center justify-end gap-2">
                         <a href="{{ route('admin.products.edit', $product) }}" class="btn-xs">Edit</a>
+                        <a href="{{ route('admin.products.copy', $product) }}" class="btn-xs" title="Salin {{ $product->name }}">Salin</a>
                         <form action="{{ route('admin.products.destroy', $product) }}" method="POST" onsubmit="return confirm('Hapus produk ini?')">
                             @csrf @method('DELETE')
                             <button class="btn-xs btn-xs-danger">Hapus</button>

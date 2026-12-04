@@ -49,12 +49,7 @@
 
     <form action="{{ route('admin.products.images.store', $product) }}" method="POST" enctype="multipart/form-data">
         @csrf
-        <label class="field-label" for="product_images">Tambah Gambar</label>
-        <input id="product_images" type="file" name="images[]" accept="image/*" multiple required class="field mb-2">
-        @foreach(collect($errors->get('images'))->merge(collect($errors->get('images.*'))->flatten())->unique() as $error)
-            <p class="text-red-600 text-sm mb-2">{{ $error }}</p>
-        @endforeach
-        <button class="btn-primary w-full">Upload Gambar</button>
-        <p class="text-xs text-gray-500 mt-2 text-center">Bisa pilih beberapa sekaligus. Maks 2 MB per file.</p>
+        <x-admin.dropzone name="images[]" multiple required label="Tambah Gambar" />
+        <button class="btn-primary w-full mt-3">Upload Gambar</button>
     </form>
 </div>

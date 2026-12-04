@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('products/{product}/copy', [Admin\ProductController::class, 'copy'])->name('products.copy');
     Route::resource('products', Admin\ProductController::class);
     Route::post('products/{product}/images', [Admin\ProductController::class, 'storeImages'])->name('products.images.store');
     Route::patch('products/{product}/images/{image}/primary', [Admin\ProductController::class, 'setPrimaryImage'])->scopeBindings()->name('products.images.primary');
