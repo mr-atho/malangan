@@ -91,4 +91,18 @@ class ProductCopyTest extends TestCase
         $this->get(route('admin.products.edit', $this->source))->assertSee('atau seret ke sini');
         $this->get(route('admin.banners.index'))->assertSee('atau seret ke sini');
     }
+
+    public function test_add_and_copy_pages_have_image_column_on_the_right(): void
+    {
+        foreach ([route('admin.products.create'), route('admin.products.copy', $this->source)] as $url) {
+            $dom = new \DOMDocument();
+            @$dom->loadHTML($this->get($url)->assertOk()->getContent());
+            $form = (new \DOMXPath($dom))->query('//form[contains(@action, "/admin/products") and @method="POST" and contains(@class, "grid")]')->item(0);
+            $columns = array_values(array_filter(iterator_to_array($form->childNodes), fn ($n) => $n instanceof \DOMElement && $n->tagName === 'div'));
+            $this->assertCount(2, $columns, $url);
+            $this->assertStringContainsString('Informasi Produk', $columns[0]->textContent);
+            $this->assertStringContainsString('Gambar Produk', $columns[1]->textContent);
+            $this->assertStringNotContainsString('Gambar Produk', $columns[0]->textContent);
+        }
+    }
 }

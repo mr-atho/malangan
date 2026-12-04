@@ -2,15 +2,17 @@
 @section('title', $source ? 'Salin Produk' : 'Tambah Produk')
 
 @section('admin-content')
-<div class="max-w-3xl">
-    <a href="{{ route('admin.products.index') }}" class="text-sm text-gray-500 hover:text-navy mb-6 inline-flex items-center gap-1">← Kembali ke daftar produk</a>
+<a href="{{ route('admin.products.index') }}" class="text-sm text-gray-500 hover:text-navy inline-flex items-center gap-1">← Kembali ke daftar produk</a>
 
-    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-3 gap-6 items-start mt-4">
         @csrf
         @if($source)
             <input type="hidden" name="copy_from" value="{{ $source->id }}">
-            <p class="bg-[var(--butter)] rounded-2xl px-4 py-3 text-sm">Menyalin dari <a href="{{ route('admin.products.edit', $source) }}" class="font-semibold underline">{{ $source->name }}</a>. Produk baru <strong>nonaktif</strong> dengan stok 0; periksa lalu aktifkan.</p>
+            <p class="md:col-span-3 bg-[var(--butter)] rounded-2xl px-4 py-3 text-sm">Menyalin dari <a href="{{ route('admin.products.edit', $source) }}" class="font-semibold underline">{{ $source->name }}</a>. Produk baru <strong>nonaktif</strong> dengan stok 0; periksa lalu aktifkan.</p>
         @endif
+
+    {{-- Kolom kiri: data produk --}}
+    <div class="md:col-span-2 space-y-5 min-w-0">
         <x-card>
             <h3 class="h-card font-display text-navy mb-5">Informasi Produk</h3>
             <div class="grid sm:grid-cols-2 gap-4">
@@ -38,22 +40,9 @@
                     <label class="field-label">Deskripsi Lengkap *</label>
                     <textarea name="description" rows="5" required class="field resize-none">{{ old('description', $source?->description) }}</textarea>
                 </div>
-
+            </div>
         </x-card>
 
-        <x-card>
-            <h3 class="h-card font-display text-navy mb-4">Foto Produk</h3>
-            @if($source && count($sourceImages))
-            <label class="flex items-start gap-3 bg-[var(--surface)] rounded-2xl p-3 mb-4 cursor-pointer">
-                <input type="checkbox" name="copy_images" value="1" @checked($errors->any() ? old('copy_images') : true) class="w-4 h-4 mt-1">
-                <span class="text-sm"><strong>Salin {{ count($sourceImages) }} foto dari produk asal</strong>
-                    <span class="flex gap-2 mt-2 flex-wrap">@foreach(array_slice($sourceImages, 0, 6) as $path)<img src="{{ asset('storage/' . $path) }}" alt="" class="w-12 h-12 rounded-xl object-cover">@endforeach</span>
-                </span>
-            </label>
-            @endif
-            <x-admin.dropzone name="images[]" multiple :hint="'Foto pertama jadi gambar utama. JPG, PNG, atau WEBP, maks 2 MB per foto.'" />
-            @if($errors->any())<p class="text-xs text-amber-700 mt-2">Foto yang dipilih perlu dipilih ulang setelah ada isian yang salah.</p>@endif
-        </x-card>
 
         <x-card>
             <h3 class="h-card font-display text-navy mb-4">Pengaturan</h3>
@@ -78,6 +67,24 @@
             <button type="submit" class="btn-primary">{{ $source ? 'Simpan Salinan' : 'Simpan Produk' }}</button>
             <a href="{{ route('admin.products.index') }}" class="btn-ghost">Batal</a>
         </div>
+    </div>
+
+    {{-- Kolom kanan: gambar, seperti di Edit Produk --}}
+    <div class="md:sticky md:top-6 min-w-0">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
+                <h3 class="h-card font-display text-navy mb-1">Gambar Produk</h3>
+                <p class="text-sm text-gray-500 mb-4">Gambar utama tampil di kartu produk dan paling depan di galeri.</p>
+                @if($source && count($sourceImages))
+                <label class="flex items-start gap-3 bg-[var(--surface)] rounded-2xl p-3 mb-4 cursor-pointer">
+                    <input type="checkbox" name="copy_images" value="1" @checked($errors->any() ? old('copy_images') : true) class="w-4 h-4 mt-1">
+                    <span class="text-sm"><strong>Salin {{ count($sourceImages) }} foto dari produk asal</strong>
+                        <span class="flex gap-2 mt-2 flex-wrap">@foreach(array_slice($sourceImages, 0, 6) as $path)<img src="{{ asset('storage/' . $path) }}" alt="" class="w-12 h-12 rounded-xl object-cover">@endforeach</span>
+                    </span>
+                </label>
+                @endif
+                <x-admin.dropzone name="images[]" multiple :hint="'Foto pertama jadi gambar utama. JPG, PNG, atau WEBP, maks 2 MB per foto.'" />
+                @if($errors->any())<p class="text-xs text-amber-700 mt-2">Foto yang dipilih perlu dipilih ulang setelah ada isian yang salah.</p>@endif
+            </div>
+    </div>
     </form>
-</div>
 @endsection
