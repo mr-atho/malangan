@@ -81,7 +81,7 @@ class PageSeeder extends Seeder
     <div class="bg-gray-50 rounded-2xl p-6 space-y-3 text-gray-600 text-sm">
         <p>📍 <strong>Alamat Toko:</strong> Taman Borobudur Agung II No. 44, Mojolangu, Kec. Lowokwaru, Kota Malang, Jawa Timur 65142 · <a class="underline" href="https://www.google.com/maps/place/Malangan.com/@-7.935804,112.6332206,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd629ef4a851a85:0x8494938f1086784e!8m2!3d-7.935804!4d112.6332206!16s%2Fg%2F12hntv2sr" target="_blank" rel="noopener">Lihat di Google Maps</a></p>
         <p>🕒 <strong>Jam Buka:</strong> Minggu – Jumat, 09.00 – 17.00 WIB (Sabtu tutup)</p>
-        <p>📞 <strong>Telepon:</strong> <a class="underline" href="tel:+6281217177151">0812-1717-7151</a></p>
+        <p>💬 <strong>WhatsApp:</strong> <a class="underline" href="https://wa.me/6281217177151" target="_blank" rel="noopener">0812-1717-7151</a></p>
         <p>✉️ <strong>Email:</strong> info@malangan.com</p>
     </div>
 </section>
