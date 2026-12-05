@@ -274,7 +274,9 @@
                 <div class="lg:col-span-4">
                     <x-logo class="text-2xl" img-class="h-11 max-w-[200px]" />
                     <p class="text-sm leading-relaxed mt-4 max-w-xs">Produk asli dan souvenir khas Malang Raya. Dari hati pengrajin lokal, untuk seluruh Indonesia.</p>
-                    <p class="text-sm mt-4">Kota Malang, Jawa Timur<br><a class="underline" href="mailto:info@malangan.com">info@malangan.com</a></p>
+                    <p class="text-sm mt-4"><a class="hover:underline" href="https://www.google.com/maps/place/Malangan.com/@-7.935804,112.6332206,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd629ef4a851a85:0x8494938f1086784e!8m2!3d-7.935804!4d112.6332206!16s%2Fg%2F12hntv2sr" target="_blank" rel="noopener">Taman Borobudur Agung II No. 44, Mojolangu, Lowokwaru, Kota Malang 65142</a></p>
+                    <p class="text-sm mt-2">Minggu – Jumat, 09.00 – 17.00 WIB</p>
+                    <p class="text-sm mt-2"><a class="underline" href="tel:+6281217177151">0812-1717-7151</a> · <a class="underline" href="mailto:info@malangan.com">info@malangan.com</a></p>
                 </div>
                 <div class="lg:col-span-2">
                     <h4 class="font-display font-extrabold mb-4">KATEGORI</h4>

@@ -15,12 +15,12 @@ class PageSeeder extends Seeder
                 'slug'           => 'tentang-kami',
                 'show_in_footer' => true,
                 'sort_order'     => 1,
-                'meta_description' => 'Kenali malangan.com — platform belanja online produk asli dan souvenir khas Malang Raya.',
+                'meta_description' => 'Kenali malangan.com — toko produk asli dan souvenir khas Malang Raya. Belanja langsung di toko atau pesan online, kirim ke seluruh Indonesia.',
                 'content' => <<<HTML
 <section class="mb-8">
     <h2 class="text-2xl font-display font-bold text-navy mb-4">Siapa Kami?</h2>
     <p class="text-gray-600 leading-relaxed mb-4">
-        <strong>malangan.com</strong> adalah platform belanja online yang menghadirkan produk-produk asli dan souvenir khas Malang Raya langsung ke tangan Anda, di mana pun Anda berada di seluruh Indonesia.
+        <strong>malangan.com</strong> adalah toko oleh-oleh khas Malang Raya yang bisa Anda kunjungi langsung di Malang, atau dipesan online dan dikirim ke mana pun Anda berada di seluruh Indonesia.
     </p>
     <p class="text-gray-600 leading-relaxed">
         Kami lahir dari kecintaan terhadap kekayaan budaya dan kuliner Kota Malang. Dari Keripik Tempe Sanan yang renyah, Topeng Malangan yang memukau, hingga Batik Malang dengan motif khas — semuanya hadir di satu tempat.
@@ -79,9 +79,10 @@ class PageSeeder extends Seeder
 <section>
     <h2 class="text-2xl font-display font-bold text-navy mb-4">Hubungi Kami</h2>
     <div class="bg-gray-50 rounded-2xl p-6 space-y-3 text-gray-600 text-sm">
-        <p>📍 <strong>Alamat:</strong> Kota Malang, Jawa Timur</p>
+        <p>📍 <strong>Alamat Toko:</strong> Taman Borobudur Agung II No. 44, Mojolangu, Kec. Lowokwaru, Kota Malang, Jawa Timur 65142 · <a class="underline" href="https://www.google.com/maps/place/Malangan.com/@-7.935804,112.6332206,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd629ef4a851a85:0x8494938f1086784e!8m2!3d-7.935804!4d112.6332206!16s%2Fg%2F12hntv2sr" target="_blank" rel="noopener">Lihat di Google Maps</a></p>
+        <p>🕒 <strong>Jam Buka:</strong> Minggu – Jumat, 09.00 – 17.00 WIB (Sabtu tutup)</p>
+        <p>📞 <strong>Telepon:</strong> <a class="underline" href="tel:+6281217177151">0812-1717-7151</a></p>
         <p>✉️ <strong>Email:</strong> info@malangan.com</p>
-        <p>🕒 <strong>Jam Operasional:</strong> Senin – Sabtu, 08.00 – 17.00 WIB</p>
     </div>
 </section>
 HTML,

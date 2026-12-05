@@ -49,7 +49,10 @@ class SeoTest extends TestCase
         $this->product(['is_featured' => true]);
         $html = $this->get('/')->assertOk()->assertSee('<title>Oleh-oleh Khas Malang', false)->assertSee('og:image', false)->getContent();
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertSame('Organization', $this->schemas($html)[0]['@graph'][0]['@type']);
+        $store = $this->schemas($html)[0]['@graph'][0];
+        $this->assertSame('Store', $store['@type']);
+        $this->assertSame('65142', $store['address']['postalCode']);
+        $this->assertSame('09:00', $store['openingHoursSpecification'][0]['opens']);
     }
 
     public function test_product_schema_and_escaping(): void
