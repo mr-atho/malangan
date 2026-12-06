@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Order;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -20,7 +21,7 @@ class OrderStatusUpdatedNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        return $notifiable instanceof AnonymousNotifiable ? ['mail'] : ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -31,7 +32,7 @@ class OrderStatusUpdatedNotification extends Notification
             ->subject('Update Pesanan #' . $this->order->order_number . ' – ' . $label)
             ->view('emails.order-status', [
                 'order'  => $this->order,
-                'name'   => $notifiable->name,
+                'name'   => $notifiable->name ?? $this->order->shipping_name,
                 'label'  => $label,
             ]);
     }

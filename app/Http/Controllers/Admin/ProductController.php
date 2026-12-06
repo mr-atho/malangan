@@ -10,6 +10,7 @@ use App\Models\ProductImage;
 use Illuminate\Http\Request;
 use App\Support\Search;
 use App\Support\Sort;
+use App\Support\StagedUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -142,6 +143,8 @@ class ProductController extends Controller
             'origin' => 'nullable|string|max:100',
             'images' => 'nullable|array|max:20',
             'images.*' => 'image|max:2048',
+            'uploads' => 'nullable|array|max:20',
+            'uploads.*' => 'nullable|string',
             'copy_from' => 'nullable|integer|exists:products,id',
         ], $this->imageMessages());
 
@@ -151,7 +154,9 @@ class ProductController extends Controller
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_bestseller'] = $request->boolean('is_bestseller');
         $source = isset($data['copy_from']) ? Product::find($data['copy_from']) : null;
-        unset($data['images'], $data['copy_from']);
+        unset($data['images'], $data['uploads'], $data['copy_from']);
+        // Foto yang sudah terunggah saat mengisi form; dipindah sebelum produk dibuat agar tidak ada produk setengah jadi.
+        $uploaded = StagedUpload::claim($request->input('uploads', []), $request->user());
 
         $product = Product::create($data);
 
@@ -165,6 +170,7 @@ class ProductController extends Controller
                 }
             }
         }
+        array_push($paths, ...$uploaded);
         foreach ($request->file('images', []) as $file) {
             $paths[] = $file->store('products', 'public');
         }
@@ -211,30 +217,16 @@ class ProductController extends Controller
             'images.*' => 'image|max:2048',
         ], ['images.required' => 'Pilih minimal satu gambar.'] + $this->imageMessages());
 
-        $nextOrder = (int) $product->images()->max('sort_order') + 1;
-        $first = null;
-        foreach ($request->file('images') as $file) {
-            $image = $product->images()->create([
-                'image' => $file->store('products', 'public'),
-                'is_primary' => false,
-                'sort_order' => $nextOrder++,
-            ]);
-            $first ??= $image;
-        }
+        $this->attachImages($product, array_map(fn ($file) => $file->store('products', 'public'), $request->file('images')));
 
-        // Belum punya foto sungguhan: foto pertama langsung jadi gambar utama.
-        if (! $product->has_photo) {
-            $product->usePrimaryImage($first);
-        }
-
-        return back()->with('success', 'Gambar berhasil ditambahkan.');
+        return $this->imagesResponse($request, $product, 'Gambar berhasil ditambahkan.');
     }
 
-    public function setPrimaryImage(Product $product, ProductImage $image)
+    public function setPrimaryImage(Request $request, Product $product, ProductImage $image)
     {
         $product->usePrimaryImage($image);
 
-        return back()->with('success', 'Gambar utama berhasil diubah.');
+        return $this->imagesResponse($request, $product, 'Gambar utama berhasil diubah.');
     }
 
     public function moveImage(Request $request, Product $product, ProductImage $image)
@@ -250,10 +242,10 @@ class ProductController extends Controller
             $images->values()->each(fn ($item, $i) => $item->update(['sort_order' => $i + 1]));
         }
 
-        return back()->with('success', 'Urutan gambar diperbarui.');
+        return $this->imagesResponse($request, $product, 'Urutan gambar diperbarui.');
     }
 
-    public function destroyImage(Product $product, ProductImage $image)
+    public function destroyImage(Request $request, Product $product, ProductImage $image)
     {
         $path = $image->image;
         $image->delete();
@@ -273,7 +265,49 @@ class ProductController extends Controller
             Storage::disk('public')->delete($path);
         }
 
-        return back()->with('success', 'Gambar berhasil dihapus.');
+        return $this->imagesResponse($request, $product, 'Gambar berhasil dihapus.');
+    }
+
+    /** Tambahkan foto di akhir galeri; produk tanpa foto sungguhan memakai foto pertama sebagai gambar utama. */
+    private function attachImages(Product $product, array $paths): void
+    {
+        if (! $paths) {
+            return;
+        }
+        $nextOrder = (int) $product->images()->max('sort_order') + 1;
+        $first = null;
+        foreach ($paths as $path) {
+            $image = $product->images()->create(['image' => $path, 'is_primary' => false, 'sort_order' => $nextOrder++]);
+            $first ??= $image;
+        }
+        if (! $product->fresh()->has_photo) {
+            $product->usePrimaryImage($first);
+        }
+    }
+
+    /** Daftar gambar untuk panel Gambar Produk (dipakai ulang oleh aksi tanpa muat ulang halaman). */
+    public static function imagesPayload(Product $product): array
+    {
+        $product->refresh()->load('images');
+
+        return $product->images->values()->map(fn (ProductImage $img) => [
+            'id' => $img->id,
+            'url' => $img->url,
+            'primary' => $product->thumbnail === $img->image,
+            'sample' => Product::isPlaceholderPhoto($img->image),
+            'move' => route('admin.products.images.move', [$product, $img]),
+            'makePrimary' => route('admin.products.images.primary', [$product, $img]),
+            'destroy' => route('admin.products.images.destroy', [$product, $img]),
+        ])->all();
+    }
+
+    private function imagesResponse(Request $request, Product $product, string $message)
+    {
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message, 'images' => self::imagesPayload($product)]);
+        }
+
+        return back()->with('success', $message);
     }
 
     public function update(Request $request, Product $product)
@@ -289,7 +323,11 @@ class ProductController extends Controller
             'weight' => 'nullable|string',
             'origin' => 'nullable|string|max:100',
             'thumbnail' => 'nullable|image|max:2048',
+            'uploads' => 'nullable|array|max:20',
+            'uploads.*' => 'nullable|string',
         ]);
+        unset($data['uploads']);
+        $uploaded = StagedUpload::claim($request->input('uploads', []), $request->user());
 
         $data += $this->heroData($request, $product);
         $data['is_active'] = $request->boolean('is_active');
@@ -302,8 +340,11 @@ class ProductController extends Controller
         }
 
         $product->update($data);
+        $this->attachImages($product, $uploaded);
         $product->syncHeroOrder();
-        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui!');
+
+        // Tetap di halaman edit supaya hasil (termasuk foto baru) langsung terlihat.
+        return redirect()->route('admin.products.edit', $product)->with('success', 'Produk berhasil diperbarui!' . ($uploaded ? ' ' . count($uploaded) . ' foto ditambahkan.' : ''));
     }
 
     public function destroy(Product $product)

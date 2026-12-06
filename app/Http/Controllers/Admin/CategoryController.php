@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\CategoryRedirect;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -32,7 +35,9 @@ class CategoryController extends Controller
             $data['image'] = $request->file('image')->store('categories', 'public');
         }
 
-        Category::create($data);
+        $category = Category::create($data);
+        // Alamat ini dipakai kategori baru, jadi tidak lagi dialihkan ke kategori lain.
+        CategoryRedirect::where('old_slug', $category->slug)->delete();
         return back()->with('success', 'Kategori berhasil ditambahkan!');
     }
 
@@ -45,7 +50,15 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category)
     {
         $data = $this->validated($request, $category);
-        // Slug tidak berubah saat nama diganti, agar tautan lama & hasil Google tetap jalan.
+        // Alamat hanya berubah bila diubah sendiri; alamat lama dialihkan (301) agar tautan & hasil Google tetap jalan.
+        $data['slug'] = $request->validate([
+            'slug' => ['sometimes', 'required', 'string', 'max:100', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('categories', 'slug')->ignore($category->id)],
+        ], [
+            'slug.required' => 'Alamat tidak boleh kosong.',
+            'slug.regex' => 'Alamat hanya boleh huruf kecil, angka, dan tanda hubung (contoh: makanan-kuliner).',
+            'slug.unique' => 'Alamat ini sudah dipakai kategori lain.',
+        ])['slug'] ?? $category->slug;
+        $oldSlug = $category->slug;
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
@@ -58,7 +71,13 @@ class CategoryController extends Controller
             $data['image'] = null;
         }
 
-        $category->update($data);
+        DB::transaction(function () use ($category, $data, $oldSlug) {
+            $category->update($data);
+            if ($oldSlug !== $category->slug) {
+                CategoryRedirect::where('old_slug', $category->slug)->delete();
+                CategoryRedirect::updateOrCreate(['old_slug' => $oldSlug], ['category_id' => $category->id]);
+            }
+        });
         if ($oldImage) {
             Storage::disk('public')->delete($oldImage);
         }

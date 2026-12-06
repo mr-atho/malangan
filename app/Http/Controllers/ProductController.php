@@ -25,6 +25,12 @@ class ProductController extends Controller
             ? Category::where('slug', $input['category'])->where('is_active', true)->first()
             : null;
 
+        // Alamat kategori yang sudah diganti: alihkan permanen ke alamat barunya.
+        if ($input['category'] !== '' && ! $currentCategory
+            && ($moved = \App\Models\CategoryRedirect::where('old_slug', $input['category'])->with('category')->first())?->category) {
+            return redirect()->route('products.index', ['category' => $moved->category->slug] + $request->query(), 301);
+        }
+
         $query = Product::where('is_active', true)->with('category')
             ->when($input['category'] !== '', fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $input['category'])))
             ->when($input['search'] !== '', fn ($q) => Search::where($q, 'name', $input['search']))

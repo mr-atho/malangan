@@ -87,7 +87,7 @@ class ProductCopyTest extends TestCase
 
     public function test_dropzone_rendered_on_forms(): void
     {
-        $this->get(route('admin.products.create'))->assertSee('atau seret ke sini')->assertSee('name="images[]"', false);
+        $this->get(route('admin.products.create'))->assertSee('atau seret ke sini')->assertSee('admin\\/uploads\\/images', false)->assertSee('name="uploads[]"', false);
         $this->get(route('admin.products.edit', $this->source))->assertSee('atau seret ke sini');
         $this->get(route('admin.banners.index'))->assertSee('atau seret ke sini');
     }

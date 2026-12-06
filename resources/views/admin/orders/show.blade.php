@@ -17,6 +17,7 @@
                 <p class="font-bold text-navy text-lg">{{ $order->order_number }}</p>
                 <p class="text-xs text-gray-400 mt-1">{{ $order->created_at->format('d F Y, H:i') }}</p>
                 <p class="text-xs text-gray-500 mt-1">{{ $order->shipping_type_label }}</p>
+                @if($order->created_by)<p class="text-xs text-gray-500 mt-1">Dibuat oleh admin: <span class="font-semibold">{{ $order->creator?->name ?? 'admin yang sudah dihapus' }}</span></p>@endif
             </div>
             <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex items-center gap-2">
                 @csrf @method('PATCH')
@@ -93,6 +94,9 @@
             </div>
             <div class="border-t border-gray-100 mt-5 pt-4 space-y-2 text-sm">
                 <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span></div>
+                @if($order->discount > 0)
+                <div class="flex justify-between text-gray-600"><span>Diskon{{ $order->discount_note ? ' (' . $order->discount_note . ')' : '' }}</span><span>− Rp {{ number_format($order->discount, 0, ',', '.') }}</span></div>
+                @endif
                 <div class="flex justify-between text-gray-600">
                     <span>Ongkos Kirim
                         @if($order->shipping_type === 'outside' && $order->shipping_cost == 0)
@@ -117,6 +121,7 @@
                 </h3>
                 <p class="text-sm font-semibold text-gray-800">{{ $order->shipping_name }}</p>
                 <p class="text-sm text-gray-600 mt-1">{{ $order->shipping_phone }}</p>
+                @if($order->contact_email)<p class="text-sm text-gray-600 mt-1">{{ $order->contact_email }}@unless($order->user_id) <span class="text-xs text-gray-400">(tanpa akun)</span>@endunless</p>@endif
                 @if($order->shipping_type !== 'pickup')
                     <p class="text-sm text-gray-600 mt-1 leading-relaxed">{{ $order->shipping_address }}, {{ $order->shipping_city }}, {{ $order->shipping_province }} {{ $order->shipping_postal_code }}</p>
                 @else
@@ -127,7 +132,7 @@
                 <h3 class="h-card font-display text-navy mb-3">Info Pembayaran</h3>
                 <p class="text-sm text-gray-600">Metode:
                     <span class="font-semibold text-gray-800">
-                        {{ match($order->payment_method) { 'cod' => 'COD', 'store' => 'Bayar di Toko', default => 'Transfer Bank' } }}
+                        {{ $order->payment_method_label }}
                     </span>
                 </p>
                 <p class="text-sm text-gray-600 mt-1">Status: <span class="font-semibold {{ $order->payment_status === 'paid' ? 'text-emerald-600' : 'text-amber-600' }}">{{ $order->payment_status === 'paid' ? 'Lunas' : 'Belum Bayar' }}</span></p>

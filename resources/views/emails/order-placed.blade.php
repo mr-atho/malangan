@@ -22,7 +22,7 @@
   </tr>
   <tr>
     <td style="padding:10px 20px;font-size:13px;color:#5F6959;">Metode Bayar</td>
-    <td style="padding:10px 20px;font-size:13px;color:#3A4236;text-align:right;">{{ $order->payment_method === 'cod' ? 'COD (Bayar di Tempat)' : 'Transfer Bank' }}</td>
+    <td style="padding:10px 20px;font-size:13px;color:#3A4236;text-align:right;">{{ $order->payment_method_label }}</td>
   </tr>
 </table>
 
@@ -41,6 +41,12 @@
     <td style="padding:10px 20px;font-size:14px;color:#3A4236;text-align:right;font-weight:600;">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
   </tr>
   @endforeach
+  @if($order->discount > 0)
+  <tr>
+    <td style="padding:10px 20px;font-size:13px;color:#5F6959;">Diskon{{ $order->discount_note ? ' (' . $order->discount_note . ')' : '' }}</td>
+    <td style="padding:10px 20px;font-size:13px;color:#3A4236;text-align:right;">− Rp {{ number_format($order->discount, 0, ',', '.') }}</td>
+  </tr>
+  @endif
   <tr style="background:#F5F7F1;">
     <td style="padding:10px 20px;font-size:13px;color:#5F6959;">Ongkos Kirim</td>
     <td style="padding:10px 20px;font-size:13px;color:#3A4236;text-align:right;">Rp {{ number_format($order->shipping_cost, 0, ',', '.') }}</td>
@@ -64,6 +70,7 @@
   </td></tr>
 </table>
 
+@if($order->user_id)
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
   <tr>
     <td align="center">
@@ -73,4 +80,5 @@
     </td>
   </tr>
 </table>
+@endif
 @endsection

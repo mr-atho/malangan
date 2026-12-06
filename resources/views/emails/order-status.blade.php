@@ -33,6 +33,12 @@ $cfg = $configs[$order->status] ?? ['icon' => '📦', 'color' => '#5F6959', 'bg'
     <td style="padding:10px 20px;font-size:13px;color:#5F6959;">Subtotal</td>
     <td style="padding:10px 20px;font-size:13px;color:#3A4236;text-align:right;">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td>
   </tr>
+  @if($order->discount > 0)
+  <tr>
+    <td style="padding:10px 20px;font-size:13px;color:#5F6959;">Diskon{{ $order->discount_note ? ' (' . $order->discount_note . ')' : '' }}</td>
+    <td style="padding:10px 20px;font-size:13px;color:#3A4236;text-align:right;">− Rp {{ number_format($order->discount, 0, ',', '.') }}</td>
+  </tr>
+  @endif
   <tr style="background:#F5F7F1;">
     <td style="padding:10px 20px;font-size:13px;color:#5F6959;">Ongkos Kirim</td>
     <td style="padding:10px 20px;font-size:13px;color:#3A4236;text-align:right;">
@@ -77,6 +83,7 @@ $cfg = $configs[$order->status] ?? ['icon' => '📦', 'color' => '#5F6959', 'bg'
 </table>
 @endif
 
+@if($order->user_id)
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
   <tr>
     <td align="center">
@@ -86,6 +93,7 @@ $cfg = $configs[$order->status] ?? ['icon' => '📦', 'color' => '#5F6959', 'bg'
     </td>
   </tr>
 </table>
+@endif
 
 <p style="margin:0;font-size:13px;color:#6F7968;text-align:center;">
   Ada pertanyaan? Balas email ini atau hubungi <a href="mailto:info@malangan.com" style="color:#245270;">info@malangan.com</a>

@@ -13,7 +13,8 @@
 
     {{-- Kolom Kiri: Form --}}
     <div class="md:col-span-2 space-y-5">
-        <form action="{{ route('admin.products.update', $product) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+        <x-admin.unsaved-guard />
+        <form id="product-form" action="{{ route('admin.products.update', $product) }}" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="unsavedGuard" @input="dirty = true" @change="dirty = true" @submit="dirty = false">
             @csrf @method('PUT')
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
                 <h3 class="h-card font-display text-navy mb-5">Informasi Produk</h3>
@@ -89,7 +90,7 @@
 
     {{-- Kolom Kanan: gambar --}}
     <div class="lg:sticky lg:top-24 min-w-0">
-        <x-admin.product-images :product="$product" />
+        <x-admin.product-images :product="$product" form="product-form" />
     </div>
 
 </div>

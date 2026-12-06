@@ -6,7 +6,8 @@
 
 @section('admin-content')
 
-    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-3 gap-6 items-start">
+    <x-admin.unsaved-guard />
+    <form id="product-form" action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-3 gap-6 items-start" x-data="unsavedGuard" @input="dirty = true" @change="dirty = true" @submit="dirty = false">
         @csrf
         @if($source)
             <input type="hidden" name="copy_from" value="{{ $source->id }}">
@@ -84,8 +85,9 @@
                     </span>
                 </label>
                 @endif
-                <x-admin.dropzone name="images[]" multiple :hint="'Foto pertama jadi gambar utama. JPG, PNG, atau WEBP, maks 2 MB per foto.'" />
-                @if($errors->any())<p class="text-xs text-amber-700 mt-2">Foto yang dipilih perlu dipilih ulang setelah ada isian yang salah.</p>@endif
+                <x-admin.image-uploader form="product-form" :endpoint="route('admin.uploads.images')" name="uploads[]" :initial="old('uploads', [])" primary-hint
+                    hint="Foto langsung terunggah saat dipilih; foto pertama jadi gambar utama. Foto besar dikecilkan otomatis." />
+                @error('uploads')<p class="text-red-600 text-sm mt-2">{{ $message }}</p>@enderror
             </div>
     </div>
     </form>

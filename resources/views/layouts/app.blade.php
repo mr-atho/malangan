@@ -281,8 +281,9 @@
                 <div class="lg:col-span-2">
                     <h4 class="font-display font-extrabold mb-4">KATEGORI</h4>
                     <ul class="space-y-0.5 text-sm">
-                        @foreach([['makanan-kuliner','Makanan & Kuliner'],['kerajinan-tangan','Kerajinan Tangan'],['topeng-kesenian','Topeng & Kesenian'],['batik-malang','Batik Malang'],['souvenir-aksesoris','Souvenir']] as [$slug, $name])
-                            <li><a href="{{ route('products.index', ['category'=>$slug]) }}" class="inline-block py-1.5 hover:underline">{{ $name }}</a></li>
+                        {{-- Ikut data kategori, jadi nama & alamat yang diubah admin langsung terpakai. --}}
+                        @foreach(\App\Models\Category::where('is_active', true)->orderBy('sort_order')->orderBy('name')->take(5)->get(['name', 'slug']) as $_footerCat)
+                            <li><a href="{{ route('products.index', ['category' => $_footerCat->slug]) }}" class="inline-block py-1.5 hover:underline">{{ $_footerCat->name }}</a></li>
                         @endforeach
                     </ul>
                 </div>

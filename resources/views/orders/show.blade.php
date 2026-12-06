@@ -58,6 +58,9 @@
         </div>
         <div class="border-t border-gray-100 mt-5 pt-4 space-y-2 text-sm">
             <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span></div>
+            @if($order->discount > 0)
+            <div class="flex justify-between text-gray-600"><span>Diskon{{ $order->discount_note ? ' (' . $order->discount_note . ')' : '' }}</span><span>− Rp {{ number_format($order->discount, 0, ',', '.') }}</span></div>
+            @endif
             <div class="flex justify-between text-gray-600">
                 <span>Ongkos Kirim</span>
                 <span>

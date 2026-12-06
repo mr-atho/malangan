@@ -34,6 +34,45 @@ class CategoryAdminTest extends TestCase
         $this->assertSame(['Batik & Kain Malang', 'batik-malang', '🧵', 'Baru', 2, false], [$c->name, $c->slug, $c->icon, $c->description, (int) $c->sort_order, $c->is_active]);
     }
 
+    public function test_slug_can_change_and_old_address_redirects(): void
+    {
+        Product::create(['category_id' => $this->category->id, 'name' => 'Kain Tulis', 'slug' => 'kain', 'description' => 'x', 'price' => 1, 'stock' => 1, 'is_active' => true]);
+        $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik & Kain', 'slug' => 'batik-kain', 'is_active' => 1])->assertSessionHasNoErrors();
+        $this->assertSame('batik-kain', $this->category->fresh()->slug);
+
+        $this->get('/produk?category=batik-malang&sort=termurah')->assertStatus(301)
+            ->assertRedirect(route('products.index', ['category' => 'batik-kain', 'sort' => 'termurah']));
+        $this->get('/produk?category=batik-kain')->assertOk()->assertSee('Kain Tulis');
+
+        // Ganti lagi: alamat paling awal tetap dialihkan ke alamat terbaru.
+        $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik & Kain', 'slug' => 'kain-malang', 'is_active' => 1]);
+        $this->get('/produk?category=batik-malang')->assertRedirect(route('products.index', ['category' => 'kain-malang']));
+        $this->get('/produk?category=batik-kain')->assertRedirect(route('products.index', ['category' => 'kain-malang']));
+        $this->get(route('admin.categories.edit', $this->category))->assertSee('batik-malang')->assertSee('/produk?category=');
+
+        // Kembali ke alamat lama: tidak ada pengalihan berputar.
+        $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik & Kain', 'slug' => 'batik-malang', 'is_active' => 1]);
+        $this->get('/produk?category=batik-malang')->assertOk();
+        $this->assertFalse(\App\Models\CategoryRedirect::where('old_slug', 'batik-malang')->exists());
+    }
+
+    public function test_slug_validation(): void
+    {
+        Category::create(['name' => 'Kopi', 'slug' => 'kopi', 'is_active' => true]);
+        foreach (['Ada Spasi', 'huruf-BESAR', '-awal', 'kopi', ''] as $bad) {
+            $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik Malang', 'slug' => $bad])->assertSessionHasErrors('slug');
+        }
+        $this->assertSame('batik-malang', $this->category->fresh()->slug);
+    }
+
+    public function test_icon_picker_and_footer_follow_category_data(): void
+    {
+        $this->get(route('admin.categories.edit', $this->category))->assertSee('Pilih ikon')->assertSee('Ikon 🍜');
+        $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik Tulis', 'slug' => 'batik-tulis', 'icon' => '🎨', 'is_active' => 1]);
+        $this->assertSame('🎨', $this->category->fresh()->icon);
+        $this->get('/')->assertSee('Batik Tulis')->assertSee('category=batik-tulis', false);
+    }
+
     public function test_duplicate_names_and_slugs(): void
     {
         $other = Category::create(['name' => 'Kopi', 'slug' => 'kopi', 'is_active' => true]);

@@ -10,6 +10,12 @@ class Category extends Model
 
     protected $casts = ['is_active' => 'boolean'];
 
+    /** Alamat lama yang dialihkan ke kategori ini. */
+    public function redirects()
+    {
+        return $this->hasMany(CategoryRedirect::class);
+    }
+
     public function products()
     {
         return $this->hasMany(Product::class);

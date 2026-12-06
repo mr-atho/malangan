@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AccountSetupController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailOtpController;
@@ -8,6 +9,12 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
+
+// Akun yang dibuatkan admin: tautan bertanda tangan dari email undangan.
+Route::middleware(['signed', 'throttle:10,1'])->group(function () {
+    Route::get('akun/aktifkan/{user}', [AccountSetupController::class, 'show'])->name('account.setup');
+    Route::post('akun/aktifkan/{user}', [AccountSetupController::class, 'store'])->name('account.setup.store');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])->name('register');

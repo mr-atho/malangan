@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
+    Route::post('uploads/images', [Admin\ImageUploadController::class, 'store'])->middleware('throttle:120,1')->name('uploads.images');
     Route::post('products/bulk', [Admin\ProductController::class, 'bulk'])->name('products.bulk');
     Route::get('products/{product}/copy', [Admin\ProductController::class, 'copy'])->name('products.copy');
     Route::resource('products', Admin\ProductController::class);
@@ -53,6 +54,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('categories', Admin\CategoryController::class)->except(['show']);
     Route::post('orders/bulk', [Admin\OrderController::class, 'bulk'])->name('orders.bulk');
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/create', [Admin\OrderController::class, 'create'])->name('orders.create');
+    Route::post('orders', [Admin\OrderController::class, 'store'])->name('orders.store');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
     Route::patch('orders/{order}/shipping', [Admin\OrderController::class, 'updateShipping'])->name('orders.shipping');

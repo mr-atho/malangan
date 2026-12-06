@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Order;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -12,6 +13,11 @@ class OrderPlacedNotification extends Notification
 
     public function via(object $notifiable): array
     {
+        // Pembeli tanpa akun hanya punya alamat email.
+        if ($notifiable instanceof AnonymousNotifiable) {
+            return ['mail'];
+        }
+
         return $notifiable->isAdmin() ? ['database'] : ['mail', 'database'];
     }
 
@@ -21,7 +27,7 @@ class OrderPlacedNotification extends Notification
             ->subject('Pesanan #' . $this->order->order_number . ' Berhasil Dibuat')
             ->view('emails.order-placed', [
                 'order' => $this->order,
-                'name'  => $notifiable->name,
+                'name'  => $notifiable->name ?? $this->order->shipping_name,
             ]);
     }
 
@@ -32,8 +38,8 @@ class OrderPlacedNotification extends Notification
             'order_id'     => $this->order->id,
             'order_number' => $this->order->order_number,
             'total'        => $this->order->total,
-            'customer'     => $this->order->user->name ?? '-',
-            'message'      => 'Pesanan baru #' . $this->order->order_number . ' dari ' . ($this->order->user->name ?? '-'),
+            'customer'     => $this->order->user->name ?? $this->order->shipping_name,
+            'message'      => 'Pesanan baru #' . $this->order->order_number . ' dari ' . ($this->order->user->name ?? $this->order->shipping_name),
         ];
     }
 }

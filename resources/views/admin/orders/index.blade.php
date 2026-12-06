@@ -2,6 +2,7 @@
 @section('title', 'Pesanan')
 
 @section('subtitle', number_format($orders->total(), 0, ',', '.') . ' pesanan')
+@section('actions')<a href="{{ route('admin.orders.create') }}" class="btn-primary whitespace-nowrap"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Buat Pesanan</a>@endsection
 
 @section('admin-content')
 @php
@@ -50,7 +51,7 @@
                 </td>
                 <td class="px-4 py-3.5 hidden md:table-cell">
                     <p class="font-medium text-gray-700">{{ $order->shipping_name }}</p>
-                    <p class="text-xs text-gray-400">{{ $order->user?->email }}</p>
+                    <p class="text-xs text-gray-400">{{ $order->contact_email }}@if($order->created_by) <span class="ml-1 px-1.5 py-0.5 rounded-full bg-[var(--surface)] text-navy font-semibold">Admin</span>@endif</p>
                 </td>
                 <td class="px-4 py-3.5 font-bold text-navy">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
                 <td class="px-4 py-3.5 text-center">

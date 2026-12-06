@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Order extends Model
 {
     protected $fillable = [
-        'order_number', 'user_id', 'status', 'subtotal', 'shipping_cost', 'total',
+        'order_number', 'user_id', 'customer_email', 'created_by', 'status', 'subtotal', 'shipping_cost',
+        'discount', 'discount_note', 'total',
         'payment_method', 'payment_status', 'shipping_name', 'shipping_phone',
         'shipping_address', 'shipping_city', 'shipping_province', 'shipping_postal_code',
         'notes', 'shipping_type', 'courier', 'tracking_number',
@@ -17,6 +18,7 @@ class Order extends Model
     protected $casts = [
         'subtotal' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
+        'discount' => 'decimal:2',
         'total' => 'decimal:2',
         'paid_at' => 'datetime',
         'shipped_at' => 'datetime',
@@ -47,9 +49,44 @@ class Order extends Model
 
         $oldStatus = $this->status;
         $this->update($updates);
-        $this->user?->notify(new \App\Notifications\OrderStatusUpdatedNotification($this, $oldStatus));
+        $this->notifyCustomer(new \App\Notifications\OrderStatusUpdatedNotification($this, $oldStatus));
 
         return true;
+    }
+
+    /** Kirim ke akun pemesan; pesanan tanpa akun cukup lewat email bila diisi. */
+    public function notifyCustomer(\Illuminate\Notifications\Notification $notification): void
+    {
+        if ($this->user) {
+            $this->user->notify($notification);
+        } elseif ($this->customer_email) {
+            \Illuminate\Support\Facades\Notification::route('mail', $this->customer_email)->notify($notification);
+        }
+    }
+
+    /** Total = subtotal - diskon + ongkir, tidak pernah negatif. */
+    public static function totalFor(float $subtotal, float $discount, float $shipping): float
+    {
+        return max(0, $subtotal - $discount) + $shipping;
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function getContactEmailAttribute(): ?string
+    {
+        return $this->user?->email ?? $this->customer_email;
+    }
+
+    public function getPaymentMethodLabelAttribute(): string
+    {
+        return match ($this->payment_method) {
+            'cod' => 'COD (Bayar di Tempat)',
+            'store' => 'Bayar di Toko',
+            default => 'Transfer Bank',
+        };
     }
 
     public function user()
