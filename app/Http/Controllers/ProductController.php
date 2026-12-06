@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\CategoryRedirect;
+use App\Support\Catalog;
+use Illuminate\Support\Arr;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,8 +15,40 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        // Abaikan parameter yang bukan teks (mis. ?search[]=x).
-        $input = collect(['category', 'search', 'min_price', 'max_price', 'sort'])
+        // Alamat lama /produk?category=x: alihkan permanen ke /kategori/x (beserta filter lainnya).
+        $slug = is_string($request->query('category')) ? trim($request->query('category')) : '';
+        if ($slug !== '') {
+            $target = CategoryRedirect::where('old_slug', $slug)->with('category')->first()?->category?->slug ?? $slug;
+
+            return redirect(Catalog::url($target, $this->stringQuery($request, ['category'])), 301);
+        }
+
+        return $this->listing($request, null);
+    }
+
+    public function category(Request $request, string $slug)
+    {
+        $category = Category::where('slug', $slug)->where('is_active', true)->first();
+        if (! $category) {
+            // Alamat kategori yang sudah diganti: alihkan permanen ke alamat barunya.
+            $moved = CategoryRedirect::where('old_slug', $slug)->with('category')->first()?->category;
+            abort_unless($moved?->is_active, 404);
+
+            return redirect(Catalog::url($moved->slug, $this->stringQuery($request)), 301);
+        }
+
+        return $this->listing($request, $category);
+    }
+
+    /** Parameter teks saja (abaikan mis. ?search[]=x). */
+    private function stringQuery(Request $request, array $except = []): array
+    {
+        return array_filter(Arr::except($request->query(), $except), 'is_string');
+    }
+
+    private function listing(Request $request, ?Category $currentCategory)
+    {
+        $input = collect(['search', 'min_price', 'max_price', 'sort'])
             ->mapWithKeys(fn ($key) => [$key => is_string($request->query($key)) ? trim($request->query($key)) : ''])->all();
         foreach (['min_price', 'max_price'] as $key) {
             $input[$key] = is_numeric($input[$key]) ? $input[$key] : '';
@@ -21,18 +56,8 @@ class ProductController extends Controller
         $page = $request->query('page');
         $request->query->replace(array_filter($input, fn ($value) => $value !== '') + (is_string($page) ? ['page' => $page] : []));
 
-        $currentCategory = $input['category'] !== ''
-            ? Category::where('slug', $input['category'])->where('is_active', true)->first()
-            : null;
-
-        // Alamat kategori yang sudah diganti: alihkan permanen ke alamat barunya.
-        if ($input['category'] !== '' && ! $currentCategory
-            && ($moved = \App\Models\CategoryRedirect::where('old_slug', $input['category'])->with('category')->first())?->category) {
-            return redirect()->route('products.index', ['category' => $moved->category->slug] + $request->query(), 301);
-        }
-
         $query = Product::where('is_active', true)->with('category')
-            ->when($input['category'] !== '', fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $input['category'])))
+            ->when($currentCategory, fn ($q) => $q->where('category_id', $currentCategory->id))
             ->when($input['search'] !== '', fn ($q) => Search::where($q, 'name', $input['search']))
             ->when($input['min_price'] !== '', fn ($q) => $q->where('price', '>=', $input['min_price']))
             ->when($input['max_price'] !== '', fn ($q) => $q->where('price', '<=', $input['max_price']));
@@ -56,15 +81,14 @@ class ProductController extends Controller
     {
         $page = $products->currentPage();
         $filtered = $input['search'] !== '' || $input['min_price'] !== '' || $input['max_price'] !== '' || $input['sort'] !== '';
-        $unknownCategory = $input['category'] !== '' && ! $category;
 
         return [
             'title' => ($category?->name ?? 'Semua Produk Khas Malang') . ($page > 1 ? " - Halaman {$page}" : ''),
             'description' => $category
                 ? Str::limit(Str::squish(strip_tags($category->description ?: "Koleksi {$category->name} dari pengrajin lokal Malang Raya.")), 155)
                 : 'Katalog lengkap oleh-oleh khas Malang: makanan, batik, topeng, kerajinan, kopi, dan souvenir langsung dari pengrajin lokal.',
-            'canonical' => route('products.index', array_filter(['category' => $category?->slug, 'page' => $page > 1 ? $page : null])),
-            'robots' => $filtered || $unknownCategory || $products->isEmpty() ? 'noindex,follow' : 'index,follow,max-image-preview:large',
+            'canonical' => Catalog::url($category?->slug, ['page' => $page > 1 ? $page : null]),
+            'robots' => $filtered || $products->isEmpty() ? 'noindex,follow' : 'index,follow,max-image-preview:large',
         ];
     }
 

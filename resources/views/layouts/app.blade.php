@@ -64,7 +64,7 @@
                         </button>
                         <div x-show="searchOpen" x-cloak @click.outside="searchOpen = false"
                              class="absolute right-0 top-12 w-80 bg-white rounded-2xl shadow-xl border border-zinc-100 p-3 z-50" x-init="$watch('searchOpen', open => open && setTimeout(() => $el.querySelector('input')?.focus(), 60))">
-                            <x-search-bar :action="route('products.index')" :value="request()->routeIs('products.index') ? null : ''" placeholder="Cari produk khas Malang..." size="sm" />
+                            <x-search-bar :action="route('products.index')" :value="request()->routeIs('products.index', 'categories.show') ? null : ''" placeholder="Cari produk khas Malang..." size="sm" />
                         </div>
                     </div>
 
@@ -131,7 +131,7 @@
         {{-- Mobile menu --}}
         <div x-show="mobileOpen" x-cloak class="lg:hidden border-t border-gray-100 bg-white">
             <div class="px-4 py-4 space-y-1">
-                <x-search-bar :action="route('products.index')" :value="request()->routeIs('products.index') ? null : ''" placeholder="Cari produk khas Malang..." size="sm" class="mb-3" />
+                <x-search-bar :action="route('products.index')" :value="request()->routeIs('products.index', 'categories.show') ? null : ''" placeholder="Cari produk khas Malang..." size="sm" class="mb-3" />
                 <x-site-nav mobile />
                 @guest
                     <div class="pt-3 border-t border-gray-100 flex gap-2">
@@ -283,7 +283,7 @@
                     <ul class="space-y-0.5 text-sm">
                         {{-- Ikut data kategori, jadi nama & alamat yang diubah admin langsung terpakai. --}}
                         @foreach(\App\Models\Category::where('is_active', true)->orderBy('sort_order')->orderBy('name')->take(5)->get(['name', 'slug']) as $_footerCat)
-                            <li><a href="{{ route('products.index', ['category' => $_footerCat->slug]) }}" class="inline-block py-1.5 hover:underline">{{ $_footerCat->name }}</a></li>
+                            <li><a href="{{ \App\Support\Catalog::url($_footerCat->slug) }}" class="inline-block py-1.5 hover:underline">{{ $_footerCat->name }}</a></li>
                         @endforeach
                     </ul>
                 </div>

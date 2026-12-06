@@ -40,19 +40,21 @@ class CategoryAdminTest extends TestCase
         $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik & Kain', 'slug' => 'batik-kain', 'is_active' => 1])->assertSessionHasNoErrors();
         $this->assertSame('batik-kain', $this->category->fresh()->slug);
 
-        $this->get('/produk?category=batik-malang&sort=termurah')->assertStatus(301)
-            ->assertRedirect(route('products.index', ['category' => 'batik-kain', 'sort' => 'termurah']));
-        $this->get('/produk?category=batik-kain')->assertOk()->assertSee('Kain Tulis');
+        $this->get('/kategori/batik-malang?sort=termurah')->assertStatus(301)
+            ->assertRedirect(route('categories.show', ['slug' => 'batik-kain', 'sort' => 'termurah']));
+        // Alamat lama gaya /produk?category= langsung ke alamat terbaru, tanpa lompatan ganda.
+        $this->get('/produk?category=batik-malang')->assertStatus(301)->assertRedirect(route('categories.show', 'batik-kain'));
+        $this->get('/kategori/batik-kain')->assertOk()->assertSee('Kain Tulis');
 
         // Ganti lagi: alamat paling awal tetap dialihkan ke alamat terbaru.
         $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik & Kain', 'slug' => 'kain-malang', 'is_active' => 1]);
-        $this->get('/produk?category=batik-malang')->assertRedirect(route('products.index', ['category' => 'kain-malang']));
-        $this->get('/produk?category=batik-kain')->assertRedirect(route('products.index', ['category' => 'kain-malang']));
-        $this->get(route('admin.categories.edit', $this->category))->assertSee('batik-malang')->assertSee('/produk?category=');
+        $this->get('/kategori/batik-malang')->assertRedirect(route('categories.show', 'kain-malang'));
+        $this->get('/kategori/batik-kain')->assertRedirect(route('categories.show', 'kain-malang'));
+        $this->get(route('admin.categories.edit', $this->category))->assertSee('batik-malang')->assertSee('/kategori/');
 
         // Kembali ke alamat lama: tidak ada pengalihan berputar.
         $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik & Kain', 'slug' => 'batik-malang', 'is_active' => 1]);
-        $this->get('/produk?category=batik-malang')->assertOk();
+        $this->get('/kategori/batik-malang')->assertOk();
         $this->assertFalse(\App\Models\CategoryRedirect::where('old_slug', 'batik-malang')->exists());
     }
 
@@ -70,7 +72,7 @@ class CategoryAdminTest extends TestCase
         $this->get(route('admin.categories.edit', $this->category))->assertSee('Pilih ikon')->assertSee('Ikon 🍜');
         $this->put(route('admin.categories.update', $this->category), ['name' => 'Batik Tulis', 'slug' => 'batik-tulis', 'icon' => '🎨', 'is_active' => 1]);
         $this->assertSame('🎨', $this->category->fresh()->icon);
-        $this->get('/')->assertSee('Batik Tulis')->assertSee('category=batik-tulis', false);
+        $this->get('/')->assertSee('Batik Tulis')->assertSee(route('categories.show', 'batik-tulis'), false);
     }
 
     public function test_duplicate_names_and_slugs(): void

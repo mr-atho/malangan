@@ -4,7 +4,7 @@
     $onHome = request()->routeIs('home');
     $items = [
         ['home', 'Beranda', route('home'), $onHome],
-        ['produk', 'Produk', route('products.index'), request()->routeIs('products.*')],
+        ['produk', 'Produk', route('products.index'), request()->routeIs('products.*', 'categories.show')],
         ['sentra', 'Sentra', route('home') . '#sentra', false],
         ['kontak', 'Kontak', route('home') . '#kontak', false],
     ];

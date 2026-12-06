@@ -39,7 +39,7 @@ class HomeContentTest extends TestCase
 
     public function test_defaults_match_previous_homepage(): void
     {
-        $this->get('/')->assertOk()->assertSee('Kualitas<br />', false)->assertSee('Sentra kami')->assertSee('Sanan')->assertSee('/produk?category=topeng-kesenian', false)
+        $this->get('/')->assertOk()->assertSee('Kualitas<br />', false)->assertSee('Sentra kami')->assertSee('Sanan')->assertSee('/kategori/topeng-kesenian', false)
             ->assertSee('Setiap produk dipilih langsung');
         $this->get(route('admin.home-content.edit'))->assertOk()->assertSee('Kualitas Tanpa Tanding')->assertSee('Isi Beranda');
     }

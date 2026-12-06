@@ -27,7 +27,7 @@ class BannerSeeder extends Seeder
             [
                 'title'       => 'Topeng Malangan — Warisan Budaya',
                 'subtitle'    => 'Topeng kayu buatan tangan pengrajin asli Malang dengan ukiran penuh makna.',
-                'link'        => '/produk?category=topeng-kesenian',
+                'link'        => '/kategori/topeng-kesenian',
                 'button_text' => 'Lihat Koleksi',
                 'is_active'   => true,
                 'sort_order'  => 2,
@@ -38,7 +38,7 @@ class BannerSeeder extends Seeder
             [
                 'title'       => 'Apel & Olahan Khas Batu',
                 'subtitle'    => 'Produk segar dan olahan apel Manalagi langsung dari kebun di Kota Batu.',
-                'link'        => '/produk?category=buah-produk-alam',
+                'link'        => '/kategori/buah-produk-alam',
                 'button_text' => 'Jelajahi Produk',
                 'is_active'   => true,
                 'sort_order'  => 3,

@@ -42,7 +42,8 @@ class SearchComponentTest extends TestCase
             ->assertSee('value="&quot;&gt;&lt;b&gt;x"', false)->assertDontSee('"><b>x', false)
             ->assertSee('aria-label="Hapus pencarian"', false);
         $this->get('/admin/products?search[]=x')->assertOk();
-        $this->get('/produk?category=batik&search=kain')->assertOk()->assertSee('name="category" value="batik"', false);
+        \App\Models\Category::firstOrCreate(['slug' => 'batik'], ['name' => 'Batik Uji', 'is_active' => true]);
+        $this->get('/kategori/batik?search=kain')->assertOk()->assertSee('action="' . route('categories.show', 'batik') . '"', false);
     }
 
     private function order(User $user, string $number, string $name, string $product, string $status = 'pending'): \App\Models\Order

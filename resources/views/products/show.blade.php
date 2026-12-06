@@ -40,7 +40,7 @@
 
 <x-breadcrumb :items="[
     ['label' => 'Beranda', 'url' => route('home')],
-    ['label' => $product->category->name, 'url' => route('products.index', ['category' => $product->category->slug])],
+    ['label' => $product->category->name, 'url' => \App\Support\Catalog::url($product->category->slug)],
     ['label' => $product->name],
 ]" />
 
@@ -54,7 +54,7 @@
 
             {{-- Category + Name + Origin + Rating --}}
             <div class="mb-5">
-                <a href="{{ route('products.index', ['category' => $product->category->slug]) }}"
+                <a href="{{ \App\Support\Catalog::url($product->category->slug) }}"
                    class="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-gold hover:text-navy transition-colors mb-2">
                     {{ $product->category->icon }} {{ $product->category->name }}
                 </a>
@@ -305,7 +305,7 @@
                 <p class="text-xs font-bold tracking-widest uppercase text-gold mb-1">Mungkin Kamu Suka</p>
                 <h2 class="h-section font-display text-navy">Produk Serupa</h2>
             </div>
-            <a href="{{ route('products.index', ['category' => $product->category->slug]) }}"
+            <a href="{{ \App\Support\Catalog::url($product->category->slug) }}"
                class="text-sm font-semibold text-navy hover:text-gold transition-colors flex items-center gap-1 hidden sm:flex">
                 Lihat semua
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>

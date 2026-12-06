@@ -40,7 +40,7 @@
     <div x-data="{ slug: @js(old('slug', $category->slug)), original: @js($category->slug) }">
         <label class="field-label" for="cat_slug">Alamat *</label>
         <div class="flex items-stretch rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-navy/20 overflow-hidden @error('slug') border-red-300 @enderror">
-            <span class="px-3 flex items-center text-sm text-gray-500 bg-gray-50 border-r border-gray-200 whitespace-nowrap">/produk?category=</span>
+            <span class="px-3 flex items-center text-sm text-gray-500 bg-gray-50 border-r border-gray-200 whitespace-nowrap">/kategori/</span>
             <input id="cat_slug" name="slug" required maxlength="100" x-model="slug" class="flex-1 min-w-0 px-3 py-2.5 text-sm outline-none" pattern="[a-z0-9]+(-[a-z0-9]+)*"
                    @blur="slug = slug.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')">
         </div>

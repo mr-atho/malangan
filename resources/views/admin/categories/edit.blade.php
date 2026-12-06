@@ -6,7 +6,7 @@
 @section('subtitle')
     {{ $category->icon }} {{ $category->name }} · {{ $category->products_count }} produk
 @endsection
-@section('actions')<a href="{{ route('products.index', ['category' => $category->slug]) }}" target="_blank" rel="noopener" class="btn-ghost">Lihat di toko</a>@endsection
+@section('actions')<a href="{{ \App\Support\Catalog::url($category->slug) }}" target="_blank" rel="noopener" class="btn-ghost">Lihat di toko</a>@endsection
 
 @section('admin-content')
 <div class="max-w-2xl">

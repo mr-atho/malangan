@@ -27,8 +27,8 @@ class HomeContent
             'items' => [
                 ['place' => 'Sanan', 'info' => 'Sentra keripik tempe, Kota Malang', 'link' => '/produk?search=Sanan'],
                 ['place' => 'Dinoyo', 'info' => 'Sentra gerabah & keramik, Kota Malang', 'link' => '/produk?search=Dinoyo'],
-                ['place' => 'Polowijen', 'info' => 'Topeng Malangan, Kota Malang', 'link' => '/produk?category=topeng-kesenian'],
-                ['place' => 'Batu', 'info' => 'Kebun apel, Kota Batu', 'link' => '/produk?category=buah-produk-alam'],
+                ['place' => 'Polowijen', 'info' => 'Topeng Malangan, Kota Malang', 'link' => '/kategori/topeng-kesenian'],
+                ['place' => 'Batu', 'info' => 'Kebun apel, Kota Batu', 'link' => '/kategori/buah-produk-alam'],
             ],
         ], self::read('home_sentra'));
     }

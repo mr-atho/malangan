@@ -82,7 +82,7 @@
                             <label class="block sm:col-span-2"><span class="field-label">Tautan *</span>
                                 <div class="flex flex-wrap gap-2">
                                     <input class="field flex-1 min-w-[200px]" :name="'sentra[items][' + i + '][link]'" x-model="item.link" maxlength="255" required placeholder="/produk?search=Sanan">
-                                    <select class="select-admin !w-auto" aria-label="Isi tautan dari kategori" @change="if ($event.target.value) item.link = '/produk?category=' + $event.target.value; $event.target.value = ''">
+                                    <select class="select-admin !w-auto" aria-label="Isi tautan dari kategori" @change="if ($event.target.value) item.link = '/kategori/' + $event.target.value; $event.target.value = ''">
                                         <option value="">Pilih kategori…</option>
                                         @foreach($categories as $category)<option value="{{ $category->slug }}">{{ $category->name }}</option>@endforeach
                                     </select>

@@ -15,6 +15,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
 Route::get('/halaman/{slug}', [PageController::class, 'show'])->name('pages.show');
 Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
+Route::get('/kategori/{slug}', [ProductController::class, 'category'])->name('categories.show');
 Route::get('/produk/{slug}', [ProductController::class, 'show'])->name('products.show');
 
 // Cart

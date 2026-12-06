@@ -37,7 +37,6 @@
 
             {{-- Sorting select form --}}
             <form method="GET" class="relative">
-                @if(request('category'))<input type="hidden" name="category" value="{{ request('category') }}">@endif
                 @if(request('search'))<input type="hidden" name="search" value="{{ request('search') }}">@endif
                 @if(request('min_price'))<input type="hidden" name="min_price" value="{{ request('min_price') }}">@endif
                 @if(request('max_price'))<input type="hidden" name="max_price" value="{{ request('max_price') }}">@endif
@@ -93,16 +92,16 @@
                         <ul class="space-y-1.5">
                             <li>
                                 <a href="{{ route('products.index') }}" 
-                                   class="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm transition-all {{ !request('category') ? 'bg-navy text-white font-medium shadow-sm' : 'text-zinc-600 hover:text-navy hover:bg-zinc-50' }}">
+                                   class="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm transition-all {{ ! $currentCategory ? 'bg-navy text-white font-medium shadow-sm' : 'text-zinc-600 hover:text-navy hover:bg-zinc-50' }}">
                                     <span>Semua Produk</span>
                                 </a>
                             </li>
                             @foreach($categories as $cat)
                             <li>
-                                <a href="{{ route('products.index', ['category' => $cat->slug]) }}" 
-                                   class="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm transition-all {{ request('category') === $cat->slug ? 'bg-navy text-white font-medium shadow-sm' : 'text-zinc-600 hover:text-navy hover:bg-zinc-50' }}">
+                                <a href="{{ \App\Support\Catalog::url($cat->slug) }}" 
+                                   class="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm transition-all {{ $currentCategory?->is($cat) ? 'bg-navy text-white font-medium shadow-sm' : 'text-zinc-600 hover:text-navy hover:bg-zinc-50' }}">
                                     <span class="flex items-center gap-2">{{ $cat->icon }} {{ $cat->name }}</span>
-                                    <span class="text-xs {{ request('category') === $cat->slug ? 'text-white/75' : 'text-zinc-400' }}">{{ $cat->active_products_count }}</span>
+                                    <span class="text-xs {{ $currentCategory?->is($cat) ? 'text-white/75' : 'text-zinc-400' }}">{{ $cat->active_products_count }}</span>
                                 </a>
                             </li>
                             @endforeach
@@ -112,8 +111,7 @@
                     {{-- Price range --}}
                     <div class="border-t border-zinc-100 pt-6">
                         <h3 class="h-card mb-3.5 font-display">Harga</h3>
-                        <form method="GET" action="{{ route('products.index') }}" class="space-y-3">
-                            @if(request('category'))<input type="hidden" name="category" value="{{ request('category') }}">@endif
+                        <form method="GET" action="{{ \App\Support\Catalog::url($currentCategory?->slug) }}" class="space-y-3">
                             @if(request('search'))<input type="hidden" name="search" value="{{ request('search') }}">@endif
                             @if(request('sort'))<input type="hidden" name="sort" value="{{ request('sort') }}">@endif
                             
@@ -141,10 +139,9 @@
         
         {{-- Search bar container --}}
         <div class="mb-6">
-            <x-search-bar action="{{ route('products.index') }}"
+            <x-search-bar action="{{ \App\Support\Catalog::url($currentCategory?->slug) }}"
                           placeholder="Cari produk khas Malang..."
-                          :reset-url="request('search') ? route('products.index', array_filter(['category' => request('category'), 'sort' => request('sort')])) : null">
-                @if(request('category'))<input type="hidden" name="category" value="{{ request('category') }}">@endif
+                          :reset-url="request('search') ? \App\Support\Catalog::url($currentCategory?->slug, ['sort' => request('sort')]) : null">
                 @if(request('sort') && request('sort') !== 'latest')<input type="hidden" name="sort" value="{{ request('sort') }}">@endif
             </x-search-bar>
         </div>
@@ -156,7 +153,7 @@
                 @if(request('search'))
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 bg-gold/10 text-gold-dk border border-gold/20 rounded-full">
                         Kata kunci: "{{ request('search') }}"
-                        <a href="{{ route('products.index', array_filter(['category' => request('category'), 'sort' => request('sort')])) }}" class="hover:text-red-500 transition-colors">
+                        <a href="{{ \App\Support\Catalog::url($currentCategory?->slug, ['sort' => request('sort')]) }}" class="hover:text-red-500 transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                         </a>
                     </span>
@@ -164,12 +161,12 @@
                 @if(request('min_price') || request('max_price'))
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 bg-gold/10 text-gold-dk border border-gold/20 rounded-full">
                         Harga: Rp {{ number_format(request('min_price') ?: 0, 0, ',', '.') }} – {{ request('max_price') ? 'Rp '.number_format(request('max_price'), 0, ',', '.') : '∞' }}
-                        <a href="{{ route('products.index', array_filter(['category' => request('category'), 'search' => request('search'), 'sort' => request('sort')])) }}" class="hover:text-red-500 transition-colors">
+                        <a href="{{ \App\Support\Catalog::url($currentCategory?->slug, ['search' => request('search'), 'sort' => request('sort')]) }}" class="hover:text-red-500 transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                         </a>
                     </span>
                 @endif
-                <a href="{{ route('products.index', array_filter(['category' => request('category'), 'sort' => request('sort')])) }}"
+                <a href="{{ \App\Support\Catalog::url($currentCategory?->slug, ['sort' => request('sort')]) }}"
                    class="text-xs text-zinc-400 hover:text-red-500 transition-colors font-semibold ml-1">Hapus semua filter</a>
             </div>
         @endif

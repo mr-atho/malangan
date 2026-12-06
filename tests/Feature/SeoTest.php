@@ -76,16 +76,20 @@ class SeoTest extends TestCase
         }
         $base = route('products.index');
         $this->assertSame($base, $this->canonical('/produk?sort=price_asc&utm_source=x'));
-        $this->assertSame("$base?category=batik", $this->canonical('/produk?category=batik&search=a'));
-        $this->assertSame("$base?category=batik&page=2", $this->canonical('/produk?category=batik&page=2'));
-        foreach (['?sort=price_asc', '?search=kain', '?category=tidak-ada', '?min_price=1'] as $q) {
-            $this->get('/produk' . $q)->assertSee('content="noindex,follow"', false);
+        $cat = route('categories.show', 'batik');
+        $this->assertSame($cat, $this->canonical('/kategori/batik?search=a'));
+        $this->assertSame("$cat?page=2", $this->canonical('/kategori/batik?page=2'));
+        foreach (['/produk?sort=price_asc', '/produk?search=kain', '/kategori/batik?min_price=1'] as $url) {
+            $this->get($url)->assertSee('content="noindex,follow"', false);
         }
-        foreach (['', '?category=batik', '?page=2'] as $q) {
-            $this->get('/produk' . $q)->assertSee('content="index,follow', false);
+        foreach (['/produk', '/kategori/batik', '/produk?page=2'] as $url) {
+            $this->get($url)->assertSee('content="index,follow', false);
         }
-        $this->get('/produk?category=batik')->assertSee('<title>Batik &amp; Kain | malangan.com</title>', false)->assertSee('content="Batik asli."', false);
+        $this->get('/kategori/batik')->assertSee('<title>Batik &amp; Kain | malangan.com</title>', false)->assertSee('content="Batik asli."', false);
+        $this->get('/kategori/tidak-ada')->assertNotFound();
+        $this->get('/produk?category=batik&sort=price_asc')->assertStatus(301)->assertRedirect(route('categories.show', ['slug' => 'batik', 'sort' => 'price_asc']));
         $this->get('/produk?search[]=x&category[]=y&sort[]=z&page[]=1&min_price=abc')->assertOk();
+        $this->get('/kategori/batik?search[]=x&sort[]=z&page[]=1')->assertOk();
     }
 
     public function test_sitemap_lists_only_public_urls(): void
@@ -97,10 +101,10 @@ class SeoTest extends TestCase
         $res = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $urls = array_map('strval', simplexml_load_string($res->getContent())->xpath('//*[local-name()="loc"]'));
         $this->assertContains(route('products.show', $on->slug), $urls);
-        $this->assertContains(route('products.index', ['category' => 'batik']), $urls);
+        $this->assertContains(route('categories.show', 'batik'), $urls);
         $this->assertContains(route('pages.show', 'tentang'), $urls);
         $this->assertNotContains(route('products.show', $off->slug), $urls);
-        $this->assertNotContains(route('products.index', ['category' => 'kosong']), $urls);
+        $this->assertNotContains(route('categories.show', 'kosong'), $urls);
     }
 
     public function test_private_pages_are_noindex_and_404_is_themed(): void
