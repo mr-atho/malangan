@@ -18,7 +18,7 @@ return [
     /*
     | Versi rilis aplikasi. Ubah di sini setiap rilis; tampil di toko, login, dan admin.
     */
-    'version' => '4.8.0',
+    'version' => '4.8.1',
 
     /*
     |--------------------------------------------------------------------------

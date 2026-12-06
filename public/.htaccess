@@ -13,6 +13,13 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
+    # Hosting yang meneruskan semua request ke public/ (lihat .htaccess di root):
+    # /public/x yang dibuka langsung dialihkan ke /x agar folder ini tidak tampil di alamat.
+    # Dicek dari baris permintaan asli, jadi penerusan internal dari root tidak ikut dialihkan.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+public(/|\?|\s) [NC]
+    RewriteRule ^(.*)$ /$1 [L,R=301]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
